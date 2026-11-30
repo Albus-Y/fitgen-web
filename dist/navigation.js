@@ -225,7 +225,9 @@
       if (canReturn) actions.prepend(jumpBack);
       actions.hidden = !canReturn && !active.length;
     }
-    mark(moduleLinks, activeSection(moduleLinks, line + 50));
+    const lastModule = moduleLinks.at(-1);
+    const atPageEnd = scrollY + innerHeight >= root.scrollHeight - 1;
+    mark(moduleLinks, lastModule && atPageEnd ? lastModule.hash.slice(1) : activeSection(moduleLinks, line + 50));
     mark(chapterLinks, activeSection(chapterLinks, line + 50));
     mark(sectionLinks, activeSection(sectionLinks, line + 50));
   }

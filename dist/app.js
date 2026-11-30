@@ -54,8 +54,6 @@ function renderModule(module) {
     description: module.demoStatus || module.demoDescription || '播放 4 首音乐，查看节拍、段落与八拍网格。',
     url: module.demoUrl
   }] : []);
-  const demoTags = demos.filter(item => item.tag).map(({url, tag}) =>
-    `<a class="demo-tag" href="${escapeHTML(url + tag.query)}">${escapeHTML(tag.label)}</a>`).join('');
   const demo = demos.map(item => `
     <div class="module-demo">
       <div><strong>${escapeHTML(item.title)}</strong>
@@ -63,12 +61,12 @@ function renderModule(module) {
       ${item.url ? `<a href="${escapeHTML(item.url)}" aria-label="进入${escapeHTML(item.title)}">进入 Demo 展示</a>` : ''}
     </div>`).join('');
   const list = items => items.map(value => `<li>${escapeHTML(value)}</li>`).join('');
-  return `<article class="module-card" id="module-${id}">
+  return `<article class="module-card" id="module-${id}" tabindex="-1" aria-labelledby="module-${id}-title">
     <div class="module-top">
       <div class="module-number">${number(id)}</div>
       <div class="module-title"><div class="module-eyebrow">${escapeHTML(english)}</div>
-        <h3>${escapeHTML(title)}</h3><span class="module-status">${escapeHTML(status)}</span>
-        <p>${escapeHTML(description)}</p>${design}${demoTags}
+        <h3 id="module-${id}-title">${escapeHTML(title)}</h3><span class="module-status">${escapeHTML(status)}</span>
+        <p>${escapeHTML(description)}</p>${design}
       </div>
       <span class="module-type">${type}</span>
     </div>
@@ -77,7 +75,7 @@ function renderModule(module) {
       <div><h4><span>↗</span> 输出</h4><ul>${list(output)}</ul></div>
       <div class="handoff"><h4>数据流向</h4><p>${escapeHTML(next)}</p></div>
     </div>
-    ${demo}
+    ${demo ? `<section class="module-demos" id="module-${id}-demos" aria-label="模块 ${id} 的 Demo" tabindex="-1">${demo}</section>` : ''}
     <details class="module-disclosure">
       <summary><span><span class="when-closed">查看方案与实现</span><span class="when-open">收起方案与实现</span></span>${chevron}</summary>
       ${moduleContent(module)}${collapseAction('收起本模块')}
@@ -86,11 +84,15 @@ function renderModule(module) {
 }
 document.querySelector('#modules').innerHTML = modules.map(renderModule).join('');
 
-// 旧路线图的候选筛选链接继续定位到合并后的编排模块。
+// 旧路线图与本地预览的 Pin 链接也定位到相应模块的标题。
+const previousModuleHashes = new Map([
+  ['#module-3', '#module-2'],
+  ['#module-4-demos', '#module-4'],
+  ['#module-8-demos', '#module-8']
+]);
 function resolveLegacyModule() {
-  if (location.hash !== '#module-3') return;
-  history.replaceState(history.state, '', '#module-2');
-  document.getElementById('module-2').scrollIntoView();
+  const destination = previousModuleHashes.get(location.hash);
+  if (destination) location.replace(destination);
 }
 window.addEventListener('hashchange', resolveLegacyModule);
 resolveLegacyModule();

@@ -65,13 +65,13 @@ function blockEvents(block, map, period, offsets) {
   return events;
 }
 
-export function prepareClip(meta, music, record, atom, rateBounds = record.rateBounds ?? [.8, 1.5]) {
+export function prepareClip(meta, music, record, atom, rateBounds = [.8, 1.2]) {
   const paired = record.windowBeats === 16;
   if (record.schema !== SCHEMA || record.id !== meta.id || music.id !== meta.id ||
       (paired && meta.id !== 'slow_squat') || atom.length !== (meta.frames + 1) * 66 ||
       atom.some(x => !Number.isFinite(x))) throw Error('原子动作或音乐网格不匹配');
-  if (record.rateBounds && (record.rateBounds[0] !== rateBounds[0] || record.rateBounds[1] !== rateBounds[1]))
-    throw Error('编排与所选倍率范围不一致');
+  if (record.rateBounds?.[0] !== rateBounds[0] || record.rateBounds[1] !== rateBounds[1])
+    throw Error('编排与清单的倍率范围不一致');
   const displayMethods = paired ? ['original', 'anchor'] : METHODS;
   const methods = meta.repeats.length ? displayMethods : ['original'];
   for (const method of displayMethods.slice(1)) {

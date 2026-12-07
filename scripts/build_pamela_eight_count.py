@@ -18,7 +18,7 @@ MUSIC = ROOT / 'dist/pamela-beat-demo/analysis.json'
 MOTION = ROOT / 'dist/motion-beat-demo/catalog.json'
 CLIPS = ('slow_squat', 'jumping_jack', 'reach_down_jump')
 METHODS = ('original', 'anchor', 'astra')
-DEFAULT_BOUNDS = (.8, 1.5)
+RATE_BOUNDS = (.8, 1.2)
 
 
 def load(path):
@@ -44,7 +44,9 @@ def beat_edges(music, block):
     return np.round([b['time_sec'] - start for b in beats[i:i + 9]], 10)
 
 
-def prepare(dataset, output, max_rate=DEFAULT_BOUNDS[1]):
+def prepare(dataset, output, max_rate=RATE_BOUNDS[1]):
+    if max_rate != RATE_BOUNDS[1]:
+        raise ValueError('八拍编排的容许倍率固定为 0.8–1.2×')
     music = {x['id']: x for x in load(MUSIC)['clips']}
     motion = {x['id']: x for x in load(MOTION)['clips']}
     rows = []
@@ -64,7 +66,7 @@ def prepare(dataset, output, max_rate=DEFAULT_BOUNDS[1]):
                   if source['start_sec'] <= t < source['end_sec_exclusive']]
         ref = next(g for g in music[clip]['blocks'] if g['is_complete'])
         edges = beat_edges(music[clip], ref)
-        repeats = list(range(math.ceil(DEFAULT_BOUNDS[0] * edges[-1] / period - 1e-9),
+        repeats = list(range(math.ceil(RATE_BOUNDS[0] * edges[-1] / period - 1e-9),
                              math.floor(max_rate * edges[-1] / period + 1e-9) + 1))
         rows.append({'id': clip, 'segment': glb.parent.name, 'glb': glb.name, 'glbSha256': sha(glb),
                      'atomId': atom['atom_id'], 'period': period, 'frames': frames, 'fps': fps,
@@ -74,7 +76,7 @@ def prepare(dataset, output, max_rate=DEFAULT_BOUNDS[1]):
     output.mkdir(parents=True, exist_ok=False)
     save(output / 'inputs.json', {'schema': 'fitgen-atom-inputs-v1', 'musicSha256': sha(MUSIC),
                                   'motionCatalogSha256': sha(MOTION),
-                                  'rateBounds': [DEFAULT_BOUNDS[0], max_rate], 'clips': rows})
+                                  'rateBounds': RATE_BOUNDS, 'clips': rows})
 
 
 def mapping(x, y, rate_bounds):
@@ -237,10 +239,12 @@ def assemble(work, output):
     anchor = load(server / 'anchor.json')
     assert inputs['musicSha256'] == sha(MUSIC) and inputs['motionCatalogSha256'] == sha(MOTION)
     assert anchor['provenance']['inputSha256'] == sha(work / 'inputs.json')
-    rate_bounds = tuple(inputs.get('rateBounds', DEFAULT_BOUNDS))
+    rate_bounds = tuple(inputs['rateBounds'])
+    if rate_bounds != RATE_BOUNDS:
+        raise ValueError('实验输入的容许倍率应为 0.8–1.2×')
     warper = anchor['provenance']['warper']
     assert rate_bounds == (warper['min_warp_rate'], warper['max_warp_rate'])
-    suffix = '' if rate_bounds == DEFAULT_BOUNDS else f'-{rate_bounds[1]:g}'
+    suffix = f'-{rate_bounds[1]:g}'
     music = {c['id']: c for c in load(MUSIC)['clips']}
     output.mkdir(parents=True, exist_ok=False)
     validation = work / 'validation'
@@ -318,7 +322,7 @@ if __name__ == '__main__':
     p = subs.add_parser('prepare')
     p.add_argument('--atom-root', required=True, type=Path)
     p.add_argument('--work', required=True, type=Path)
-    p.add_argument('--max-rate', type=float, choices=(1.2, 1.5), default=DEFAULT_BOUNDS[1])
+    p.add_argument('--max-rate', type=float, choices=(RATE_BOUNDS[1],), default=RATE_BOUNDS[1])
     p = subs.add_parser('assemble')
     p.add_argument('--work', required=True, type=Path)
     p.add_argument('--output', required=True, type=Path)

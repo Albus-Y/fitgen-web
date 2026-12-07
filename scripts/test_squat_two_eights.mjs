@@ -16,11 +16,26 @@ const bundleFile = 'slow_squat-16.json';
 const bundleBytes = read(path.join(published, bundleFile));
 const bundle = JSON.parse(bundleBytes);
 const output = process.argv[2];
-if (output) assert.equal(hash(bundleBytes), hash(read(path.join(output, bundleFile))));
 assert.equal(bundle.id, 'slow_squat');
-assert.deepEqual(Object.keys(bundle.profiles), ['1.2', '1.5']);
+assert.deepEqual(Object.keys(bundle.profiles), ['1.2']);
 assert.equal(bundle.entryPoint, 'xtw.retime_motion_to_music');
-assert.equal(bundle.builderSha256, hash(read(path.join(root, 'scripts/build_squat_two_eights.py'))));
+const builderSha = hash(read(path.join(root, 'scripts/build_squat_two_eights.py')));
+const helperSha = hash(read(path.join(root, 'scripts/build_pamela_eight_count.py')));
+function verifyBuilder(data) {
+  // 91169a0 中的生成器计算了随站点发布的双八拍映射。
+  if (data.builderSha256 === '728c8c70f7c40668dee4e108f77e4f1f4cebbc47ed9dae737763677abb5c1f1b') return;
+  assert.equal(data.builderSha256, builderSha);
+  assert.equal(data.helperSha256, helperSha);
+  assert.deepEqual(Object.keys(data.profiles), ['1.2']);
+}
+verifyBuilder(bundle);
+if (output) {
+  const generated = JSON.parse(read(path.join(output, bundleFile)));
+  verifyBuilder(generated);
+  for (const key of ['schema', 'id', 'atomSha256', 'musicSha256', 'solverVersion', 'entryPoint', 'sourceSha256'])
+    assert.deepEqual(generated[key], bundle[key], key);
+  assert.deepEqual(generated.profiles['1.2'], bundle.profiles['1.2']);
+}
 const music = read(path.join(root, 'dist/pamela-beat-demo/analysis.json'));
 assert.equal(hash(music), bundle.musicSha256);
 const track = JSON.parse(music).clips.find(c => c.id === bundle.id);
@@ -31,9 +46,9 @@ function comparePoses(actual, reference) {
   assert.ok(poseError < 2e-6, String(poseError));
 }
 
-for (const [cap, record] of Object.entries(bundle.profiles)) {
-  const narrow = cap === '1.2';
-  const base = JSON.parse(read(path.join(published, narrow ? 'manifest-1.2.json' : 'manifest.json')));
+function verifyPair(record) {
+  const cap = 1.2;
+  const base = JSON.parse(read(path.join(published, 'manifest-1.2.json')));
   const single = base.clips.find(c => c.id === bundle.id);
   assert.deepEqual(bundle.sourceSha256, base.anchor.sourceSha256);
   assert.equal(bundle.templateBuilderSha256, base.builderSha256);
@@ -46,17 +61,17 @@ for (const [cap, record] of Object.entries(bundle.profiles)) {
   const result = prepareClip(meta, track, record, atom, base.rateBounds);
   assert.deepEqual(result.displayMethods, ['original', 'anchor']);
   assert.deepEqual(result.variants.map(v => v.id), result.displayMethods);
-  assert.deepEqual(record.rateBounds, [.8, Number(cap)]);
-  assert.equal(record.warper.max_warp_rate, Number(cap));
+  assert.deepEqual(record.rateBounds, [.8, cap]);
+  assert.equal(record.warper.max_warp_rate, cap);
   assert.equal(record.warper.min_warp_rate, .8);
   assert.equal(record.windowBeats, 16);
-  assert.deepEqual(record.selected, {anchor: narrow ? 3 : 4});
-  assert.deepEqual(meta.repeats, narrow ? [3] : [3, 4]);
+  assert.deepEqual(record.selected, {anchor: 3});
+  assert.deepEqual(meta.repeats, [3]);
   const grid = track.music_beats.filter(b => b.time_sec >= .87 && b.time_sec <= 8.55);
   assert.equal(record.referenceEdges.length, 17);
   record.referenceEdges.forEach((e, i) => close(e, grid[i].time_sec - .87));
   assert.deepEqual(result.blocks.filter(b => b.is_complete).map(b => [b.fullNumber, b.beat_count, b.strategy]), [
-    [1, 16, 'pair'], [3, 16, 'pair'], [5, 16, 'pair'], [7, 8, narrow ? 'excerpt' : 'single']
+    [1, 16, 'pair'], [3, 16, 'pair'], [5, 16, 'pair'], [7, 8, 'excerpt']
   ]);
   assert.deepEqual(result.blocks.filter(b => b.reset).map(b => b.start_time_sec), [.87]);
   const ref = blockAt(result.blocks, .87);
@@ -90,7 +105,7 @@ for (const [cap, record] of Object.entries(bundle.profiles)) {
       return err;
     });
     assert.equal(c.stats.hits, errors.filter(e => e <= 100).length);
-    assert.equal(c.stats.hits, c.repeats === 3 ? 4 : 8);
+    assert.equal(c.stats.hits, 4);
     assert.equal(c.stats.count, errors.length);
     close(c.stats.meanMs, errors.reduce((a, b) => a + b) / errors.length);
     checkServerMap(ref.block_id, c.repeats, c, c.diagnostics);
@@ -103,7 +118,7 @@ for (const [cap, record] of Object.entries(bundle.profiles)) {
     if (older && !block.reset) close(map.sourceTimes[0], older.maps.anchor.sourceTimes.at(-1));
     map.musicTimes.slice(1).forEach((t, j) => {
       const rate = (map.sourceTimes[j + 1] - map.sourceTimes[j]) / (t - map.musicTimes[j]);
-      assert.ok(rate >= .8 - 5e-6 && rate <= Number(cap) + 5e-6);
+      assert.ok(rate >= .8 - 5e-6 && rate <= cap + 5e-6);
     });
     if (block.strategy === 'pair') {
       assert.equal(block.end_beat_index - block.start_beat_index + 1, 16);
@@ -127,27 +142,23 @@ for (const [cap, record] of Object.entries(bundle.profiles)) {
         close(1000 * Math.max(...corrections), map.maxCorrectionSourceMs, .0001);
         assert.equal(map.projected, map.maxCorrectionSourceMs > 0);
       }
-      if (narrow) {
-        const phase = (readMap(map, middle).source - map.sourceTimes[0]) / meta.period;
-        assert.ok(phase > 1.4 && phase < 1.6);
-      }
+      const phase = (readMap(map, middle).source - map.sourceTimes[0]) / meta.period;
+      assert.ok(phase > 1.4 && phase < 1.6);
     }
     if (block.anchorRepeats != null) {
       close(map.sourceTimes.at(-1) - map.sourceTimes[0], block.anchorRepeats * meta.period);
-      if (block.strategy === 'single') checkServerMap(block.block_id, block.anchorRepeats, map, record.blocks[i].diagnostics);
     }
   }
   const last = blockAt(result.blocks, 23.9);
   const amount = (last.maps.anchor.sourceTimes.at(-1) - last.maps.anchor.sourceTimes[0]) / meta.period;
-  if (narrow) {
-    assert.equal(last.anchorRepeats, null);
-    close(amount, readMap(ref.maps.anchor, 3.84).source / meta.period);
-  } else close(amount, 2);
+  assert.equal(last.anchorRepeats, null);
+  close(amount, readMap(ref.maps.anchor, 3.84).source / meta.period);
   for (const variant of result.variants) {
     assert.equal(variant.positions.length, 600 * 66);
     assert.deepEqual(variant.detectedBeats, record.detected[variant.id]);
     if (output) comparePoses(variant.positions, floats(read(path.join(output, cap + '-' + variant.id + '.f32'))));
   }
 }
-console.log('双八拍验证通过：两档倍率，3 个参考候选，每档 3 个完整窗口及第 7 组收尾。' +
+verifyPair(bundle.profiles['1.2']);
+console.log('双八拍验证通过，0.8–1.2× 下的 3 个完整窗口均完成 3 轮深蹲，第 7 组按模板收尾。' +
   (output ? '服务器逐帧最大坐标差 ' + poseError.toExponential(2) : ''));

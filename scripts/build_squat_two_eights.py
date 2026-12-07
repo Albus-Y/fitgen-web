@@ -8,7 +8,7 @@ import sys
 import numpy as np
 
 from build_pamela_eight_count import (
-    beat_edges, detect, events_in, load, mapping, partial_edges, sample_atom,
+    RATE_BOUNDS, beat_edges, detect, events_in, load, mapping, partial_edges, sample_atom,
     save, select, sha, stats, transfer,
 )
 
@@ -159,8 +159,9 @@ def main():
     import xtw
 
     manifest = load(args.manifest)
-    helper_sha = sha(Path(__file__).with_name('build_pamela_eight_count.py'))
-    assert helper_sha == manifest['builderSha256']
+    bounds = tuple(manifest['rateBounds'])
+    if bounds != RATE_BOUNDS:
+        raise ValueError('八拍实验清单的容许倍率应为 0.8–1.2×')
     meta = next(c for c in manifest['clips'] if c['id'] == 'slow_squat')
     assert sha(args.atom) == meta['atomSha256'] and sha(args.music) == manifest['musicSha256']
     for name, digest in manifest['anchor']['sourceSha256'].items():
@@ -171,9 +172,9 @@ def main():
     result = {'schema': 'fitgen-squat-two-eights-v1', 'id': meta['id'], 'atomSha256': meta['atomSha256'],
               'musicSha256': manifest['musicSha256'], 'solverVersion': xtw.__version__,
               'entryPoint': 'xtw.retime_motion_to_music', 'sourceSha256': manifest['anchor']['sourceSha256'],
-              'builderSha256': sha(Path(__file__)), 'templateBuilderSha256': helper_sha, 'profiles': {}}
-    for cap in (1.2, 1.5):
-        result['profiles'][str(cap)] = profile(track, meta, atom, (.8, cap), args.output)
+              'builderSha256': sha(Path(__file__)), 'templateBuilderSha256': manifest['builderSha256'],
+              'helperSha256': sha(Path(__file__).with_name('build_pamela_eight_count.py')),
+              'profiles': {str(bounds[1]): profile(track, meta, atom, bounds, args.output)}}
     save(args.output / 'slow_squat-16.json', result)
 
 

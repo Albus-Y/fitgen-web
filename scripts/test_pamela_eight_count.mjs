@@ -13,7 +13,8 @@ const hash = b => createHash('sha256').update(b).digest('hex');
 const json = p => JSON.parse(bytes(p));
 const floats = buffer => new Float32Array(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.length));
 const analysis = path.join(root, 'dist/pamela-beat-demo/analysis.json'), music = json(analysis);
-function verifyPreset(cap, filename, verification) {
+function verifyArrangement(verification) {
+  const cap = 1.2, filename = 'manifest-1.2.json';
   const manifest = json(path.join(published, filename));
   const validation = verification && json(path.join(verification, 'validation/manifest.json'));
   let candidates = 0, fullBlocks = 0, poses = 0, maxError = 0;
@@ -27,22 +28,20 @@ function verifyPreset(cap, filename, verification) {
   assert.equal(manifest.astra.model, 'gpt-6.2-astra');
   assert.equal(hash(bytes(analysis)), manifest.musicSha256);
   assert.equal(hash(bytes(path.join(root, 'dist/motion-beat-demo/catalog.json'))), manifest.motionCatalogSha256);
+  const assets = [filename, 'slow_squat-16.json', ...manifest.clips.flatMap(c => [c.file, c.atomFile])];
+  assert.deepEqual(fs.readdirSync(published).sort(), assets.sort());
   if (verification) {
     const input = bytes(path.join(verification, 'inputs.json'));
-    const meta = JSON.parse(input);
-    if (meta.rateBounds) {
-      assert.equal(hash(input), manifest.anchor.inputSha256);
-    } else {
-      // 早期 0.8–1.5× 验证目录的输入清单尚未写入倍率字段。
-      assert.equal(cap, 1.5);
-      assert.equal(meta.musicSha256, manifest.musicSha256);
-      assert.equal(meta.motionCatalogSha256, manifest.motionCatalogSha256);
-      assert.deepEqual(meta.clips, manifest.clips.map(({parents, atomFile, atomSha256, file, sha256, ...clip}) => clip));
-    }
+    assert.deepEqual(JSON.parse(input).rateBounds, manifest.rateBounds);
+    assert.equal(hash(input), manifest.anchor.inputSha256);
   }
-  for (const [name, fingerprint] of [['run_atom_anchor.py', manifest.anchor.runnerSha256],
-    ['arrange_atom_astra.py', manifest.astra.solverSha256], ['build_pamela_eight_count.py', manifest.builderSha256]]) {
-    assert.equal(hash(bytes(path.join(root, 'scripts', name))), fingerprint);
+  // 已发布的数值来自提交 91169a0，清单保留实际运行的脚本指纹。重新计算时使用当前脚本。
+  for (const [name, fingerprint, original] of [
+    ['run_atom_anchor.py', manifest.anchor.runnerSha256, '9ac0bf97e413d4e596d7c4f084d2eaee369378f9fdbc25b690e51855402080fc'],
+    ['arrange_atom_astra.py', manifest.astra.solverSha256, '0c262ff248b0cc9b9c22c7b0f2cdacef90f94df6950ce8bf1ce0dd4ffe1d7dd9'],
+    ['build_pamela_eight_count.py', manifest.builderSha256, 'c05c8d751b61e224f5478153d6bba97047c01c1fd75ab6abfb2f93116beefbd6'],
+  ]) {
+    assert.ok(fingerprint === original || fingerprint === hash(bytes(path.join(root, 'scripts', name))), name);
   }
   for (const meta of manifest.clips) {
     const track = music.clips.find(c => c.id === meta.id);
@@ -59,7 +58,7 @@ function verifyPreset(cap, filename, verification) {
     assert.equal(record.candidates.length, 2 * meta.repeats.length);
     assert.deepEqual(result.variants.map(v => v.id), meta.repeats.length ? METHODS : ['original']);
     if (!meta.repeats.length) {
-      assert.equal(meta.id, 'slow_squat'); assert.equal(cap, 1.2);
+      assert.equal(meta.id, 'slow_squat');
       assert.deepEqual(record.selected, {});
       assert.deepEqual(Object.keys(record.detected), ['original']);
       assert.ok(record.blocks.every(b => Object.keys(b.maps).join() === 'original'));
@@ -155,15 +154,8 @@ function verifyPreset(cap, filename, verification) {
     report.push({clip: meta.id, selected: record.selected, resets, mapped: result.variants.map(v => v.beats.length),
       detected: result.variants.map(v => v.detectedBeats.length)});
   }
-  assert.equal(candidates, cap === 1.5 ? 8 : 4); assert.equal(fullBlocks, 20); assert.ok(maxError < 2e-6);
+  assert.equal(candidates, 4); assert.equal(fullBlocks, 20); assert.ok(maxError < 2e-6);
   return {cap, candidates, fullBlocks, poses, maxError, report};
 }
 
-const wide = verifyPreset(1.5, 'manifest.json', process.argv[2]);
-const narrow = verifyPreset(1.2, 'manifest-1.2.json', process.argv[3]);
-for (const {clip} of wide.report) {
-  const broad = json(path.join(published, clip + '.json')), tight = json(path.join(published, clip + '-1.2.json'));
-  assert.deepEqual(broad.detected.original, tight.detected.original);
-  assert.deepEqual(broad.blocks.map(b => b.maps.original), tight.blocks.map(b => b.maps.original));
-}
-console.log(JSON.stringify({result: 'PASS', presets: [wide, narrow]}, null, 2));
+console.log(JSON.stringify({result: 'PASS', ...verifyArrangement(process.argv[2])}, null, 2));

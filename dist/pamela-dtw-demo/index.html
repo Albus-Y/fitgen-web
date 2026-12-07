@@ -14,8 +14,8 @@
 <header><div><h1>原子动作八拍编排</h1><p>选择动作与编排窗口，比较整数轮动作在原音乐上的转折落点。</p></div><button id="export" disabled>导出实验记录</button></header>
 <section class="setup" aria-label="动作设置">
   <label>原子动作<select id="clip" disabled></select></label>
-  <label>容许倍率<select id="rate-range" disabled></select></label>
   <label id="window-setting" hidden>编排窗口<select id="window-size"><option value="1">1 个八拍</option><option value="2">2 个八拍</option></select></label>
+  <div class="atom-fact"><span>容许倍率</span><strong>0.8–1.2×</strong></div>
   <div class="atom-fact"><span>单轮时长</span><strong id="atom-duration">—</strong></div>
   <div class="atom-fact"><span>轮内动作拍</span><strong id="atom-events">—</strong></div>
   <button id="reference" disabled>回到参考八拍</button>
@@ -49,10 +49,10 @@
 <div class="table-wrap"><table><thead><tr><th>指标</th><th class="original-text">原速循环</th><th class="disturbed-text">Anchor xTW</th><th class="corrected-text">Astra 编排</th></tr></thead><tbody id="metrics"></tbody></table></div><p id="group-note" class="hint"></p></section>
 <details class="method"><summary>编排方法、映射与数据来源</summary>
 <p>三个原子动作均来自 MotionDatasetTest 的原始 GLB，按 20 FPS 提取 22 个关节。原片中已审查的动作拍按 GLB 的源帧区间换算到轮内。末端边界帧用于确定周期和水平根位移；相邻轮共享接缝。</p>
-<p class="single-method">Anchor xTW 调用服务器的 Drop-DTW 和 GDTW。GPT-6.2 Astra 独立编写编排器，用分段线性逆速度安排转折，再积分生成映射。两种方法分别在所选倍率范围内试遍首个完整八拍的可行整数轮数。先比较命中率，同率且平均误差相差 10 ms 以内时，依次比较相对原速的均方根偏差与倍率总变化量。</p>
+<p class="single-method">Anchor xTW 调用服务器的 Drop-DTW 和 GDTW。GPT-6.2 Astra 独立编写编排器，用分段线性逆速度安排转折，再积分生成映射。两种方法分别在 0.8–1.2× 内试遍首个完整八拍的可行整数轮数。先比较命中率，同率且平均误差相差 10 ms 以内时，依次比较相对原速的均方根偏差与倍率总变化量。</p>
 <p class="single-method">后续完整组复用轮数与拍型，逐拍迁移后对超限速度作有界最小二乘修正。残拍播放模板的相应部分，无拍区按原速循环，下个完整组首拍重新起步。音乐时钟连续，整段骨架按绝对时间统一采样。当前区间的贴拍误差按最近已确认音乐拍计算。</p>
 <p class="pair-method">慢速深蹲每轮 2.85 秒。服务器 Anchor xTW 把相邻两个八拍连成一个窗口，在首个窗口试算所有可行整数轮。用全部转折的 ±100 ms 贴拍命中率选轮数，后两个窗口沿用同一条映射，按各自的 17 个实际拍点微调时间和局部倍率。第 9 拍保持动作连续。</p>
-<p class="pair-method">第 7 个八拍单独收尾。当前倍率有整数解时播放该八拍的服务器结果，无整数解时播放双八拍模板的前半段。全段共用音乐时钟，以 20 FPS 重采样骨架。</p>
-<p id="provenance"></p><div class="method-links"><a id="manifest-link" href="eight-count/manifest.json" target="_blank" rel="noopener">实验清单与 SHA256</a><button id="export-motion" disabled>导出三路骨架</button></div></details>
+<p class="pair-method">第 7 个八拍播放双八拍模板的前半段，段尾接续同一动作相位。全段共用音乐时钟，以 20 FPS 重采样骨架。</p>
+<p id="provenance"></p><div class="method-links"><a id="manifest-link" href="eight-count/manifest-1.2.json" target="_blank" rel="noopener">实验清单与 SHA256</a><button id="export-motion" disabled>导出三路骨架</button></div></details>
 <footer>FitGen · 模块 4</footer></main><output id="diagnostics" hidden></output>
-<script type="module" src="app.js?v=2e02850777"></script></body></html>
+<script type="module" src="app.js?v=dc1c1448b3"></script></body></html>

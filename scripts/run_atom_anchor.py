@@ -33,9 +33,11 @@ def main():
 
     inputs = json.loads(args.inputs.read_text(encoding='utf-8'))
     assert inputs['schema'] == 'fitgen-atom-inputs-v1' and len(inputs['clips']) == 3
+    slow, fast = inputs['rateBounds']
+    if (slow, fast) != (.8, 1.2):
+        raise ValueError('实验输入的容许倍率应为 0.8–1.2×')
     args.output.mkdir(parents=True, exist_ok=False)
     backend = _load_official_gdtw()
-    slow, fast = inputs.get('rateBounds', (.8, 1.5))
     config = TimeWarperConfig(min_warp_rate=slow, max_warp_rate=fast)
     descriptor, drop = BeatDescriptorConfig(), DropDTWConfig()
     sources = {p.name: digest(p) for p in sorted((module / 'xtw').glob('*.py'))}

@@ -1,6 +1,6 @@
 import {createMultitrackAudio} from '../pamela-beat-demo/review-data.js?v=multitrack-v1';
 import {createEightCountPanel, eightCountTitle} from '../pamela-beat-demo/eight-count-panel.js?v=300d71f833';
-import {SCHEMA, METHODS, LABELS, prepareClip, playbackPose, blockAt, readMap} from './atomic.js?v=4bc7cdc476';
+import {SCHEMA, METHODS, LABELS, prepareClip, playbackPose, blockAt, readMap} from './atomic.js?v=ec0ca967f6';
 import {timingStats} from './experiment.js?v=0c54eefb16';
 import {COLORS, fitCamera, drawPose, drawTimeline, PLOT_LEFT, PLOT_RIGHT, ROWS} from './renderer.js?v=84e78b2770';
 
@@ -9,19 +9,16 @@ const byId = id => document.getElementById(id);
 const panel = createEightCountPanel($('.count-panel'), seek);
 const highlights = [true, true, true];
 const sound = {music: true, musicCue: false, motionCue: 'off'};
-const manifestFiles = new Map([
-  ['1.5', 'eight-count/manifest.json?v=c079d5ac3a'],
-  ['1.2', 'eight-count/manifest-1.2.json?v=430903fcf0']
-]);
+const manifestFile = 'eight-count/manifest-1.2.json?v=430903fcf0';
 const pairFile = 'slow_squat-16.json';
-const pairSha = 'a224fc3b7802d6f4a96ed02803b99d1eb0adab2ba1f519df43e0992ea04a23ab';
+const pairSha = '776005249dbc48054949e8eb5e2f17a6c362ed96ce74044dd7375b1e81ecd23d';
 const pairUrl = 'eight-count/' + pairFile + '?v=' + pairSha.slice(0, 10);
 let pairBundle;
-const manifests = new Map(), sharedAssets = new Map();
+const sharedAssets = new Map();
 const audioGains = [];
 const DEFAULT_LOOP = 'off';
 const state = {ready: false, playing: false, resumeAfterLoad: false, offset: 0, loop: DEFAULT_LOOP, loopBlock: null, currentBlock: null, loadId: 0};
-let musicCatalog, data, audioContext, splitter, audioBuffer, source, audioStart, playId = 0;
+let baseManifest, musicCatalog, data, audioContext, splitter, audioBuffer, source, audioStart, playId = 0;
 const fmt = (value, digits = 2) => Number.isFinite(value) ? value.toFixed(digits) : '—';
 const fullBeats = () => data.music.music_beats.map(b => b.time_sec);
 function notice(message, error = false) {
@@ -122,13 +119,11 @@ async function fetchBytes(url, expected) {
 }
 const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
 
-async function loadManifest(maxRate) {
-  if (manifests.has(maxRate)) return manifests.get(maxRate);
-  const manifest = decode(await fetchBytes(manifestFiles.get(maxRate)));
+async function loadManifest() {
+  const manifest = decode(await fetchBytes(manifestFile));
   if (manifest.schema !== SCHEMA || manifest.anchor.method !== 'anchor' || manifest.astra.model !== 'gpt-6.2-astra' ||
-      manifest.rateBounds[0] !== .8 || manifest.rateBounds[1] !== Number(maxRate))
-    throw Error('八拍编排清单与所选倍率不符');
-  manifests.set(maxRate, manifest);
+      manifest.rateBounds[0] !== .8 || manifest.rateBounds[1] !== 1.2)
+    throw Error('八拍编排清单的倍率范围应为 0.8–1.2×');
   return manifest;
 }
 
@@ -145,13 +140,13 @@ function loadAssets(meta, track) {
   return sharedAssets.get(key);
 }
 
-async function loadArrangement(base, clip, maxRate, paired) {
+async function loadArrangement(base, clip, paired) {
   if (!paired) {
     const url = 'eight-count/' + clip.file + '?v=' + clip.sha256.slice(0, 10);
-    return {manifest: base, manifestUrl: manifestFiles.get(maxRate), meta: clip, record: decode(await fetchBytes(url, clip.sha256))};
+    return {manifest: base, manifestUrl: manifestFile, meta: clip, record: decode(await fetchBytes(url, clip.sha256))};
   }
   pairBundle ??= decode(await fetchBytes(pairUrl, pairSha));
-  const record = pairBundle.profiles[maxRate];
+  const record = pairBundle.profiles[base.rateBounds[1]];
   if (pairBundle.schema !== 'fitgen-squat-two-eights-v1' || pairBundle.id !== clip.id ||
       pairBundle.atomSha256 !== clip.atomSha256 || pairBundle.musicSha256 !== base.musicSha256 ||
       pairBundle.templateBuilderSha256 !== base.builderSha256 || record?.windowBeats !== 16)
@@ -165,19 +160,18 @@ async function loadArrangement(base, clip, maxRate, paired) {
   return {manifest, manifestUrl: pairUrl, meta, record};
 }
 
-async function loadClip(id, maxRate, paired) {
-  const base = await loadManifest(maxRate);
-  const clip = base.clips.find(c => c.id === id);
+async function loadClip(id, paired) {
+  const clip = baseManifest.clips.find(c => c.id === id);
   const track = musicCatalog.clips.find(c => c.id === id);
   const [{atom, audio}, {manifest, manifestUrl, meta, record}] = await Promise.all([
-    loadAssets(clip, track), loadArrangement(base, clip, maxRate, paired)
+    loadAssets(clip, track), loadArrangement(baseManifest, clip, paired)
   ]);
   const result = prepareClip(meta, track, record, atom, manifest.rateBounds);
   const music = {...track, duration: result.duration, blocks: result.blocks};
   const musicCues = track.music_beats.map(b => ({time: b.time_sec, frequency: b.is_downbeat ? 1050 : 720, amplitude: b.is_downbeat ? .9 : .65}));
   const motionCues = METHODS.map((_, i) => (result.variants[i]?.beats ?? []).map(time => ({time, frequency: [1800, 1450, 2100][i], amplitude: .8})));
   const mixed = createMultitrackAudio(audioContext, audio, result.duration, [musicCues, ...motionCues]);
-  return {manifest, manifestUrl, maxRate, paired, meta, music, record, result, atom, mixed, camera: fitCamera(atom)};
+  return {manifest, manifestUrl, paired, meta, music, record, result, atom, mixed, camera: fitCamera(atom)};
 }
 
 function tableRow(tbody, values) {
@@ -244,7 +238,7 @@ function populate() {
   } else {
     const n = Math.floor(manifest.rateBounds[1] / oneRoundRate);
     const rates = [n, n + 1].filter(k => k > 0).map(k => k + ' 轮需 ' + fmt(k * oneRoundRate, 3) + '×');
-    $('#finding').textContent = '参考八拍长 ' + fmt(duration) + ' 秒。' + rates.join('，') + '，超出所选范围。';
+    $('#finding').textContent = '参考八拍长 ' + fmt(duration) + ' 秒。' + rates.join('，') + '，均超出容许倍率。切换到「2 个八拍」可查看深蹲编排。';
   }
   tbody.closest('.table-wrap').hidden = !record.candidates.length;
   $('#provenance').textContent = meta.segment + ' / ' + meta.glb + ' · ' + meta.frames + ' 个内容帧及 1 个边界帧 · Module2_xtw ' + manifest.anchor.version +
@@ -275,7 +269,7 @@ function groupResults(block) {
     const descriptions = {
       pair: [' 轮 / 16 拍', block.block_id === data.meta.referenceId
         ? '服务器在首个 16 拍选定轮数与转折拍位。动作连续跨过第 9 拍，命中数统计两个八拍内的全部转折。'
-        : '沿用首个 16 拍的轮数和转折拍位，按本窗口的 17 个实际拍点迁移映射，并将局部速度约束在所选范围内。'],
+        : '沿用首个 16 拍的轮数和转折拍位，按本窗口的 17 个实际拍点迁移映射，并将局部速度约束在 0.8–1.2×。'],
       single: [' 轮 / 8 拍', '第 7 个八拍单独求解，在当前倍率内完成 ' + block.anchorRepeats + ' 轮深蹲。'],
       excerpt: ['模板前 8 拍', '第 7 个八拍在当前倍率内没有可行整数轮。此处沿用双八拍模板的前半段，播放量按实际经过的动作相位计算。'],
       partial: ['模板片段', '音乐残段播放双八拍模板的对应片段。']
@@ -285,7 +279,7 @@ function groupResults(block) {
     $('#group-note').textContent = note;
     return;
   }
-  $('#group-note').textContent = !data.meta.repeats.length ? '所选范围没有可行整数轮，本区间仅显示原速循环的实测结果。' :
+  $('#group-note').textContent = !data.meta.repeats.length ? '此八拍没有可行整数轮，本区间仅显示原速循环的实测结果。' :
     block.block_type === 'gap' ? '此区间缺少已确认音乐拍，三栏按原速循环。' :
     !block.is_complete ? '这里播放模板的对应残段。下一完整八拍到来时，三栏动作相位重置，音乐连续播放。' :
     '命中分母包含本组的全部转折。骨架重检测使用 20 FPS 输出、5 帧高斯平滑及 0.2 秒最小间隔。' + (block.reset ? ' 本组第一拍重置动作相位。' : '');
@@ -326,7 +320,7 @@ function render(t) {
 }
 
 async function switchClip() {
-  const id = $('#clip').value, maxRate = $('#rate-range').value;
+  const id = $('#clip').value;
   const paired = id === 'slow_squat' && $('#window-size').value === '2';
   $('#window-setting').hidden = id !== 'slow_squat';
   const sameClip = data?.meta.id === id;
@@ -339,7 +333,7 @@ async function switchClip() {
   $('.three-up').setAttribute('aria-busy', 'true');
   notice('正在核对骨架、音乐和候选映射…');
   try {
-    const value = await loadClip(id, maxRate, paired);
+    const value = await loadClip(id, paired);
     if (request !== state.loadId) return;
     data = value; audioBuffer = value.mixed;
     const reference = populate();
@@ -354,14 +348,13 @@ async function switchClip() {
     const description = value.meta.repeats.length ? '' : ' · 此范围没有可行整数轮，可播放原速循环';
     const grid = paired ? value.result.blocks.filter(b => b.strategy === 'pair').length + ' 个双八拍窗口，末尾余 1 个八拍'
       : value.result.blocks.filter(b => b.is_complete).length + ' 个完整八拍';
-    notice(value.music.title_zh + ' · ' + grid + ' · 容许倍率 ' + value.manifest.rateBounds.join('–') + '×' + description);
+    notice(value.music.title_zh + ' · ' + grid + description);
     render(state.offset);
     if (state.resumeAfterLoad) await play();
   } catch (error) {
     if (request !== state.loadId) return;
     if (data) {
       $('#clip').value = data.meta.id;
-      $('#rate-range').value = data.maxRate;
       $('#window-setting').hidden = data.meta.id !== 'slow_squat';
       if (data.meta.id === 'slow_squat') $('#window-size').value = data.paired ? '2' : '1';
       state.ready = true;
@@ -407,7 +400,6 @@ function download(value, filename) {
 }
 
 $('#clip').onchange = switchClip;
-$('#rate-range').onchange = switchClip;
 $('#window-size').onchange = switchClip;
 $('#play').onclick = () => state.playing ? pause() : play().catch(e => notice(e.message, true));
 $('#reference').onclick = () => {
@@ -457,15 +449,12 @@ function tick() {
   requestAnimationFrame(tick);
 }
 try {
-  const manifest = await loadManifest('1.5');
-  musicCatalog = decode(await fetchBytes('../pamela-beat-demo/analysis.json', manifest.musicSha256));
+  baseManifest = await loadManifest();
+  musicCatalog = decode(await fetchBytes('../pamela-beat-demo/analysis.json', baseManifest.musicSha256));
   initAudio();
-  for (const m of manifest.clips) $('#clip').add(new Option(musicCatalog.clips.find(c => c.id === m.id).title_zh, m.id));
-  for (const maxRate of manifestFiles.keys()) $('#rate-range').add(new Option('0.8–' + maxRate + '×', maxRate));
+  for (const m of baseManifest.clips) $('#clip').add(new Option(musicCatalog.clips.find(c => c.id === m.id).title_zh, m.id));
   const params = new URLSearchParams(location.search);
-  if (manifestFiles.has(params.get('rate'))) $('#rate-range').value = params.get('rate');
   if (params.get('window') === '2') { $('#clip').value = 'slow_squat'; $('#window-size').value = '2'; }
-  $('#rate-range').disabled = false;
   $('#clip').disabled = false;
   await switchClip();
   requestAnimationFrame(tick);

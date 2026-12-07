@@ -8,7 +8,7 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 
 
-def solve_astra(period, events, repeats, beat_edges, rate_bounds=(0.8, 1.5)):
+def solve_astra(period, events, repeats, beat_edges, rate_bounds=(0.8, 1.2)):
     """返回从组内音乐秒到展开动作秒的分段线性采样，以及优化诊断。"""
     edges = np.asarray(beat_edges, dtype=float)
     local = np.asarray(events, dtype=float)

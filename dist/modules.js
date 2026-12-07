@@ -4,10 +4,10 @@ window.FITGEN_MODULES = [
   { id: 1, title: "音乐结构分析", short: "音乐分析", english: "MUSIC ANALYSIS", description: "分析音乐的结构信息，建立整个生成流程的时间与节奏基础。", input: ["WAV 音乐"], output: ["八拍网格边界", "音乐段落边界", "段落标签", "Beat、downbeat、BPM"], next: "音乐结构 → 模块 2；音乐 beats → 模块 4", implementation: [], technicalDetails: [] },
   {
     id: 2, title: "团操编排 Agent", short: "团操编排 Agent", english: "WORKOUT ARRANGEMENT",
-    status: "编排方案已确定",
-    description: "结合整首音乐和跟练目标，安排教学与复练，为每个八拍选定可完整播放的徒手动作。",
+    status: "编排设计 v0.9",
+    description: "按训练阶段选取候选动作，由 LLM 起草逐八拍舞步，结合 MotionGraph 的接缝评估和过渡时长调整编排。",
     input: ["训练目标、目标肌群、身高与体重", "模块 1 的音乐段落、八拍网格与逐拍拍点", "原子动作库的素材、训练标签与动作关系"],
-    output: ["逐八拍 IR（fitgen-arrangement-v1）", "每块的时间边界、音乐段落、教学意图与有序条目"],
+    output: ["逐八拍 IR（fitgen-arrangement-v2）", "每个完整八拍的时间边界、音乐段落、教学意图与有序条目"],
     next: "下游按 IR 取素材与目标时长，调用模块 4 变速，再由模块 5 按顺序拼接并执行预留过渡。",
     implementation: [], technicalDetails: []
   },

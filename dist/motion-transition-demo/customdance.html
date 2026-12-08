@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CustomDance 动作补全 · 模块 5 · FitGen</title>
+  <link rel="stylesheet" href="../workspace.css">
+  <link rel="stylesheet" href="style.css?v=91cd4c0b99">
+  <script defer src="demo.js?v=fbb87172d9"></script>
+  <script defer src="../navigation.js"></script>
+</head>
+<body>
+  <header class="reader-mast">
+    <a class="brand" href="../index.html" aria-label="FitGen 首页"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>FitGen</a>
+    <a class="return-link" href="../index.html#module-5" data-return>返回模块 5</a>
+  </header>
+  <main>
+    <nav class="demo-tabs" aria-label="模块 5 实验">
+      <a href="index.html">直接切换与插值</a><span aria-current="page">CustomDance 补全</span>
+    </nav>
+    <header class="setup">
+      <div>
+        <h1>CustomDance 动作补全</h1>
+        <div class="legend" aria-label="骨架颜色"><span>身体左侧</span><span>身体右侧</span></div>
+      </div>
+      <label for="pair">动作素材组合
+        <select id="pair" disabled>
+          <option value="segment002_to_segment003" data-a="慢深蹲" data-b="开合跳" data-gap-frame="87" data-b-frame="95">002 慢深蹲 → 003 开合跳</option>
+          <option value="segment006_to_segment007" data-a="半蹲脉冲" data-b="登山跑" data-gap-frame="45" data-b-frame="121">006 半蹲脉冲 → 007 登山跑</option>
+        </select>
+      </label>
+    </header>
+    <p class="experiment-note">两种方法使用同一副 SMPL24 骨架，保留相同的 A、B 动作帧。点击「定位过渡」查看中间的 <strong id="gap-count">8</strong> 帧。<a href="https://arxiv.org/abs/2608.06722" target="_blank" rel="noopener">CustomDance 论文</a></p>
+    <section class="comparison" aria-label="三次插值与 CustomDance 补全对照">
+      <article class="motion-card" aria-labelledby="cubic-title">
+        <header class="card-head"><h2 id="cubic-title">速度连续三次插值</h2><button class="boundary" type="button" aria-controls="video-cubic" disabled>定位过渡 2.90–3.17 s</button></header>
+        <div class="view">
+          <video id="video-cubic" data-method="smpl24_cubic" controls playsinline muted preload="none" width="960" height="448"
+                 aria-labelledby="cubic-title" poster="media/segment002_to_segment003/smpl24_cubic.jpg?v=2" src="media/segment002_to_segment003/smpl24_cubic.mp4?v=2"></video>
+          <div class="angles" aria-hidden="true"><span>正面</span><span>侧面</span></div>
+        </div>
+        <div class="transport" role="group" aria-label="三次插值播放控制" hidden>
+          <div class="play-row">
+            <button class="primary" type="button" aria-label="播放速度连续三次插值" aria-controls="video-cubic" disabled>播放</button>
+            <span class="clock"><b class="current">0.00</b> / <span class="duration">—</span> s</span>
+            <strong class="phase">动作 A · 慢深蹲</strong>
+          </div>
+          <div class="lane">
+            <div class="segments" aria-hidden="true"></div>
+            <input type="range" aria-label="三次插值动作时间轴" aria-controls="video-cubic" min="0" max="1" step="1" value="0" disabled>
+          </div>
+          <p class="load-status" role="status" hidden></p>
+        </div>
+      </article>
+      <article class="motion-card" aria-labelledby="generated-title">
+        <header class="card-head"><h2 id="generated-title">CustomDance 生成</h2><button class="boundary" type="button" aria-controls="video-generated" disabled>定位过渡 2.90–3.17 s</button></header>
+        <div class="model-setting">
+          <label for="music">生成用音乐
+            <select id="music" data-source disabled>
+              <option value="customdance_handclap">handclap</option>
+              <option value="customdance_feedback">feedback</option>
+            </select>
+          </label>
+          <span>FineDance · Jazz · 音乐特征从第 10 秒起取样</span>
+        </div>
+        <div class="view">
+          <video id="video-generated" data-method="customdance_handclap" data-bridge-label="生成过渡" controls playsinline muted preload="none" width="960" height="448"
+                 aria-labelledby="generated-title" poster="media/segment002_to_segment003/customdance_handclap.jpg?v=2" src="media/segment002_to_segment003/customdance_handclap.mp4?v=2"></video>
+          <div class="angles" aria-hidden="true"><span>正面</span><span>侧面</span></div>
+        </div>
+        <div class="transport" role="group" aria-label="CustomDance 播放控制" hidden>
+          <div class="play-row">
+            <button class="primary" type="button" aria-label="播放CustomDance 生成" aria-controls="video-generated" disabled>播放</button>
+            <span class="clock"><b class="current">0.00</b> / <span class="duration">—</span> s</span>
+            <strong class="phase">动作 A · 慢深蹲</strong>
+          </div>
+          <div class="lane">
+            <div class="segments" aria-hidden="true"></div>
+            <input type="range" aria-label="CustomDance 动作时间轴" aria-controls="video-generated" min="0" max="1" step="1" value="0" disabled>
+          </div>
+          <p class="load-status" role="status" hidden></p>
+        </div>
+      </article>
+    </section>
+    <noscript><p>启用 JavaScript 可切换动作对和生成用音乐，并定位到过渡帧。</p></noscript>
+  </main>
+</body>
+</html>

@@ -22,3 +22,4 @@
 - 时间轴按本条视频的实际时长绘制。直接切换标出 A、B，插值标出 A、插值过渡、B。在 `index.html` 填写素材的 `data-a-end`（A 结束秒数）和 `data-b-frame`（插值版 B 首帧的 30 FPS 帧号，从 0 起算）。例如 06 → 07 分别为 `1.45` 和 `121`。
 - 在本地 HTTP 预览中同时播放两段，交替拖动其中一条，核对画面、时间和阶段标签。播放中松手应从所选帧续播，暂停时松手应停在该帧，另一段保持自己的播放状态。现有短片通过 `Blob` 完整载入，支持在未实现 HTTP Range 的静态服务器上定位。
 - `customdance.html` 上方播放重定向到 SMPL24 的插值基线，下方播放 CustomDance。换曲保留下方帧位置和播放状态。选项的 `data-gap-frame` 取第一个待补帧，`data-b-frame` 取第一个已知 B 帧。两组实验的补全区间分别为 `[87, 95)` 和 `[45, 121)`，帧号从 0 起算。
+- `motionbricks.html` 比较 02 → 03、04 → 05、06 → 07。上方播放 `soma_cubic.mp4`，下方播放 `motionbricks.mp4`。两者共用 SOMA30 骨架及两端已知动作。按过渡实验仓库各组 `metrics.json` 填写 `data-gap-frame`（首个新增帧）、`data-b-frame`（插值版 B 首帧）和 `data-model-b-frame`（模型版 B 首帧）。模型自行预测帧数。

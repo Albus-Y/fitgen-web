@@ -5,10 +5,10 @@
   const select = document.getElementById('pair');
   const demoTitle = document.querySelector('h1').textContent;
 
-  function phasesFor(pair, direct, bridgeLabel) {
+  function phasesFor(pair, direct, bridgeLabel, bFrameKey) {
     // 补全实验用保存的缺口首帧，GLB 基线用原素材的精确结束时刻。
     const aEnd = pair.dataset.gapFrame === undefined ? Number(pair.dataset.aEnd) : Number(pair.dataset.gapFrame) / FPS;
-    const bStart = direct ? Math.ceil(aEnd * FPS - 1e-6) / FPS : Number(pair.dataset.bFrame) / FPS;
+    const bStart = direct ? Math.ceil(aEnd * FPS - 1e-6) / FPS : Number(pair.dataset[bFrameKey]) / FPS;
     const spans = [{ start: 0, kind: 'a', short: '动作 A', label: 'A · ' + pair.dataset.a }];
     if (!direct) spans.push({ start: aEnd, kind: 'bridge', short: '过渡', label: bridgeLabel });
     spans.push({ start: bStart, kind: 'b', short: '动作 B', label: 'B · ' + pair.dataset.b });
@@ -48,6 +48,7 @@
     const title = card.querySelector('h2').textContent;
     const direct = video.dataset.method === 'direct_cut';
     const bridgeLabel = video.dataset.bridgeLabel || '插值过渡';
+    const bFrameKey = video.dataset.bFrameKey || 'bFrame';
     let pair, controller, objectURL, spans;
     let pendingFrame = 0;
     let pendingPlay = false;
@@ -149,7 +150,7 @@
       controller = new AbortController();
       const { signal } = controller;
       pair = selected;
-      spans = phasesFor(pair, direct, bridgeLabel);
+      spans = phasesFor(pair, direct, bridgeLabel, bFrameKey);
       pendingFrame = frame;
       pendingPlay = resume;
       ready = false;

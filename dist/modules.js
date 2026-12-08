@@ -25,6 +25,10 @@ window.FITGEN_MODULES = [
       title: "Demo 2 · CustomDance 动作补全",
       description: "对照同一副骨架上的三次插值和 CustomDance 生成过渡，可切换两段实验音乐。",
       url: "motion-transition-demo/customdance.html"
+    }, {
+      title: "Demo 3 · MotionBricks 动作过渡",
+      description: "比较三次插值与 NVIDIA MotionBricks 为三组相邻动作生成的过渡，两条时间轴各自标出接入 B 的时刻。",
+      url: "motion-transition-demo/motionbricks.html"
     }],
     implementation: [], technicalDetails: []
   },

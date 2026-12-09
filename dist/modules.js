@@ -16,7 +16,7 @@ window.FITGEN_MODULES = [
     id: 5, title: "动作拼接与过渡", short: "拼接与过渡", english: "MOTION ASSEMBLY",
     description: "按编排顺序拼接动作，在片段内平滑常规接缝。需要额外过渡时，由 NVIDIA MotionBricks 根据前一动作的收势和后一动作的起势生成中间帧，并决定过渡时长。",
     input: ["模块 2 的条目顺序与过渡请求", "模块 4 的 30 FPS 变速骨架片段"], output: ["连续的 30 FPS 骨架动作序列"],
-    next: "完整动作序列交给模块 6 渲染，同时可送入模块 8 评估整课能耗。", status: "已选用 MotionBricks",
+    next: "完整动作序列交给模块 6 渲染，同时可送入模块 8 评估整课能耗。", status: "已实现",
     demos: [{
       title: "MotionBricks 动作过渡",
       description: "比较三次插值与 NVIDIA MotionBricks 为三组相邻动作生成的过渡，两条时间轴各自标出接入 B 的时刻。",

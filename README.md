@@ -31,7 +31,7 @@ dist/                         网站文件，也是 GitHub Pages 与 Sites 的�
   module8-details.js          能耗计算说明
   demo/                       音乐分析 Demo
   motion-beat-demo/            动作节拍检测 Demo，四段动作与原音乐切换
-  motion-transition-demo/     模块 5 骨架回放，含直接切换与插值基线、两种音乐条件的 CustomDance 补全对照
+  motion-transition-demo/     模块 5 MotionBricks 动作过渡与三次插值的骨架对照回放
   xtw-demo/                   DTW Demo 制作中占位页
   energy-demo/                物理跟踪 Demo
   muscle-studio/              肌骨回放及带来源校验的静态数据包

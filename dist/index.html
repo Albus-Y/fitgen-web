@@ -77,7 +77,7 @@
 <div class="architecture-scroll" tabindex="0" role="region" aria-label="项目架构图，小屏幕可横向滚动">
 <svg class="architecture-diagram" viewBox="0 0 1200 470" role="group" aria-labelledby="diagram-title diagram-description">
 <title id="diagram-title">FitGen 团操编排与执行流程</title>
-<desc id="diagram-description">模块 1 输出八拍网格和拍点。模块 2 根据用户需求和动作库选定动作并生成逐八拍 IR。模块 4 按条目变速，模块 5 按 IR 拼接和生成预留过渡，模块 6 渲染。模块 7 提供原子动作，模块 8 为素材和完整团操估计能耗并识别主要锻炼肌群。</desc>
+<desc id="diagram-description">模块 1 输出八拍网格和拍点。模块 2 根据用户需求和动作库选定动作并生成逐八拍 IR。模块 4 按条目变速，模块 5 按 IR 拼接并用 MotionBricks 生成动作间的过渡，模块 6 渲染。模块 7 提供原子动作，模块 8 为素材和完整团操估计能耗并识别主要锻炼肌群。</desc>
 <defs><marker id="architecture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#267e70"/></marker></defs>
 <g class="architecture-wires" fill="none" stroke="#267e70" stroke-width="2" stroke-linejoin="round" marker-end="url(#architecture-arrow)">
   <path d="M84 111V152"/><path d="M168 152V32H693V152"/>
@@ -108,11 +108,11 @@
   <text x="693" y="202">DTW 动作变速</text>
   <text class="diagram-caption" x="693" y="225">已实现</text>
 </a>
-<a href="#module-5" aria-label="模块 5：动作拼接与过渡，按 IR 连续播放">
+<a class="designed-module" href="#module-5" aria-label="模块 5，动作拼接与过渡，采用 MotionBricks">
   <rect class="module-box" x="821" y="152" width="174" height="87" rx="10"/>
   <text class="diagram-number" x="908" y="175">模块 5</text>
   <text x="908" y="202">动作拼接与过渡</text>
-  <text class="diagram-caption" x="908" y="225">按 IR 连续播放</text>
+  <text class="diagram-caption" x="908" y="225">MotionBricks 过渡生成</text>
 </a>
 <a href="#module-6" aria-label="模块 6：数字人渲染，输出健身视频">
   <rect class="module-box" x="1030" y="152" width="156" height="87" rx="10"/>
@@ -150,6 +150,6 @@
 <footer><span><b>FitGen</b> / 项目架构蓝图</span><span>音乐 × 运动 × 生成</span><a href="#top">回到顶部 ↑</a></footer>
 </div>
 </main>
-<script src="vendor/katex/katex.min.js"></script><script src="vendor/katex/contrib/auto-render.min.js"></script><script src="modules.js?v=5d119c8a70"></script><script src="module1-details.js?v=0d3745aad1"></script><script src="module2-details.js?v=886acc44e3"></script><script src="module4-details.js?v=b5f05bb84c"></script><script src="module8-details.js?v=fcaac06a66"></script><script src="app.js?v=ccbe18f1d6"></script>
+<script src="vendor/katex/katex.min.js"></script><script src="vendor/katex/contrib/auto-render.min.js"></script><script src="modules.js?v=815d03a04f"></script><script src="module1-details.js?v=0d3745aad1"></script><script src="module2-details.js?v=886acc44e3"></script><script src="module4-details.js?v=b5f05bb84c"></script><script src="module5-details.js?v=414cb3058b"></script><script src="module8-details.js?v=fcaac06a66"></script><script src="app.js?v=ccbe18f1d6"></script>
 <script src="navigation.js?v=e3b6ba2e3e"></script>
 </body></html>

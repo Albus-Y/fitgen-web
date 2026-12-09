@@ -3,78 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>动作过渡对照 · 模块 5 · FitGen</title>
-  <link rel="stylesheet" href="../workspace.css">
-  <link rel="stylesheet" href="style.css?v=6199e19019">
-  <script defer src="demo.js?v=5c2901abc6"></script>
-  <script defer src="../navigation.js"></script>
+  <title>MotionBricks 动作过渡 · FitGen</title>
+  <script>location.replace("motionbricks.html" + location.search + location.hash);</script>
+  <noscript><meta http-equiv="refresh" content="0;url=motionbricks.html"></noscript>
 </head>
 <body>
-  <header class="reader-mast">
-    <a class="brand" href="../index.html" aria-label="FitGen 首页"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>FitGen</a>
-    <a class="return-link" href="../index.html#module-5" data-return>返回模块 5</a>
-  </header>
-  <main>
-    <nav class="demo-tabs" aria-label="模块 5 实验">
-      <span aria-current="page">直接切换与插值</span><a href="customdance.html">CustomDance 补全</a><a href="motionbricks.html">MotionBricks 过渡</a>
-    </nav>
-    <header class="setup">
-      <div>
-        <h1>动作过渡对照</h1>
-        <div class="legend" aria-label="骨架颜色"><span>身体左侧</span><span>身体右侧</span></div>
-      </div>
-      <label for="pair">动作素材组合
-        <select id="pair" disabled>
-          <option value="segment004_to_segment005" data-a="俯身下探跳" data-b="相扑深蹲" data-a-end="1.50" data-b-frame="88">004 俯身下探跳 → 005 相扑深蹲</option>
-          <option value="segment006_to_segment007" data-a="半蹲脉冲" data-b="登山跑" data-a-end="1.45" data-b-frame="121">006 半蹲脉冲 → 007 登山跑</option>
-        </select>
-      </label>
-    </header>
-
-    <section class="comparison" aria-label="两种过渡方法">
-      <article class="motion-card" id="cut" aria-labelledby="cut-title">
-        <header class="card-head"><h2 id="cut-title">直接切换</h2><span class="boundary">切换点 1.50 s</span></header>
-        <div class="view">
-          <video id="video-cut" data-method="direct_cut" controls playsinline muted preload="none" width="960" height="448"
-                 aria-labelledby="cut-title" poster="media/segment004_to_segment005/direct_cut.jpg?v=2" src="media/segment004_to_segment005/direct_cut.mp4?v=2"></video>
-          <div class="angles" aria-hidden="true"><span>正面</span><span>侧面</span></div>
-        </div>
-        <div class="transport" role="group" aria-label="直接切换播放控制" hidden>
-          <div class="play-row">
-            <button id="play-cut" class="primary" type="button" aria-label="播放直接切换" aria-controls="video-cut" disabled>播放</button>
-            <span class="clock"><b class="current">0.00</b> / <span class="duration">—</span> s</span>
-            <strong class="phase">动作 A · 俯身下探跳</strong>
-          </div>
-          <div class="lane">
-            <div class="segments" aria-hidden="true"></div>
-            <input id="seek-cut" type="range" aria-label="直接切换动作时间轴" aria-controls="video-cut" min="0" max="1" step="1" value="0" disabled>
-          </div>
-          <p class="load-status" role="status" hidden></p>
-        </div>
-      </article>
-      <article class="motion-card" id="smooth" aria-labelledby="smooth-title">
-        <header class="card-head"><h2 id="smooth-title">速度连续插值</h2><span class="boundary">过渡 1.50–2.93 s</span></header>
-        <div class="view">
-          <video id="video-smooth" data-method="velocity_continuous" controls playsinline muted preload="none" width="960" height="448"
-                 aria-labelledby="smooth-title" poster="media/segment004_to_segment005/velocity_continuous.jpg?v=2" src="media/segment004_to_segment005/velocity_continuous.mp4?v=2"></video>
-          <div class="angles" aria-hidden="true"><span>正面</span><span>侧面</span></div>
-        </div>
-        <div class="transport" role="group" aria-label="速度连续插值播放控制" hidden>
-          <div class="play-row">
-            <button id="play-smooth" class="primary" type="button" aria-label="播放速度连续插值" aria-controls="video-smooth" disabled>播放</button>
-            <span class="clock"><b class="current">0.00</b> / <span class="duration">—</span> s</span>
-            <strong class="phase">动作 A · 俯身下探跳</strong>
-          </div>
-          <div class="lane">
-            <div class="segments" aria-hidden="true"></div>
-            <input id="seek-smooth" type="range" aria-label="速度连续插值动作时间轴" aria-controls="video-smooth" min="0" max="1" step="1" value="0" disabled>
-          </div>
-          <p class="load-status" role="status" hidden></p>
-        </div>
-      </article>
-    </section>
-
-    <noscript><p>启用 JavaScript 可切换素材并查看动作时间轴。</p></noscript>
-  </main>
+  <a href="motionbricks.html">打开 MotionBricks 动作过渡</a>
 </body>
 </html>

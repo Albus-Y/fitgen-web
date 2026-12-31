@@ -29,6 +29,7 @@ dist/                         网站文件，也是 GitHub Pages 与 Sites 的�
   module1-details.js          音乐分析说明
   module4-details.js          DTW 动作变速说明
   module8-details.js          能耗计算说明
+  flow-45/                    FLOW 45 单人原速格斗课、精华、配乐对照和实测报告
   demo/                       音乐分析 Demo
   motion-beat-demo/            动作节拍检测 Demo，四段动作与原音乐切换
   motion-transition-demo/     模块 5 MotionBricks 动作过渡与三次插值的骨架对照回放
@@ -37,6 +38,8 @@ dist/                         网站文件，也是 GitHub Pages 与 Sites 的�
   muscle-studio/              肌骨回放及带来源校验的静态数据包
   opensim-note/               四页 OpenSim 汇报、样式、脚本和配图
   vendor/katex/               公式排版资源及原许可证
+content/flow-45/              两套全课视频的分片及 SHA-256 清单
+scripts/flow_media.py         还原完整视频，复用独立配乐里的 AAC 数据
 content/opensim-note/         四页汇报的 Markdown、原始笔记和映射清单
 templates/opensim-note.html   四页汇报共用的页面模板
 scripts/build.py             从 Markdown 与模板生成汇报 HTML
@@ -52,6 +55,18 @@ AGENTS.md                    面向协作者与编码助手的约定
 `原文.md` 是原始笔记的快照，提供网页中的下载入口。四页正文是单独维护的展示版本；修改原始快照不会自动重写这四页。
 
 当前 Markdown 生成器支持本次汇报使用的标题、段落、列表、表格、围栏代码、公式和 Obsidian 图片嵌入。公式在 Markdown 中使用行内 `$...$` 和独立 `$$...$$`。图片嵌入名称由 `images.json` 映射到 `dist/opensim-note/assets/`，新图片需要同时更新映射。
+
+## FLOW 45 单人原速格斗课
+
+从首页「近期更新」或模块 2 进入 [FLOW 45](dist/flow-45/index.html)。先运行 `python3 scripts/build.py` 还原两套全课 MP4。全课、精华、配乐对照和数据报告共用相对路径。GitHub Pages 支持 HTTP Range，可以拖到指定动作，不用先下载整部视频。Python 简易服务器如不支持 Range，长视频远距离跳转可能需要等待，可在本地直接打开构建后的播放器。
+
+- `flow-45/index.html#view=quick` 打开 96 秒精华。
+- `flow-45/compare.html#mark=535.270062` 定位到单人原课的下潜，`#t=531&audio=2` 从 08:51 听原配乐。
+- `flow-45/report.html` 汇总转码前的实测数据。网页文件保留 30 fps、每课 81,000 帧和 48 kHz 音频。真人参考片通过本机文件选择器打开，不上传。实验脚本、源动作和制作记录不在公开站点中。
+
+两套全课各保留一份可单独播放的 M4A。为避免 Git 仓库重复保存同一音轨，`content/flow-45/` 以不超过 48 MiB 的分片存储视频及原始封装的交错顺序。构建时用标准库按清单还原 MP4 并核验 SHA-256。Git 忽略还原的两部正片，Pages 只上传构建后的 `dist/`。
+
+更新成片时，准备命名为 `Flow45` 与 `Same45` 的两组 faststart MP4 和 M4A，每组必须使用同一 AAC 码流。在已有 ffprobe 的制作机上运行 `python3 scripts/flow_media.py --pack <网页成片目录>`，同时更新相关封面、拍点、CSV、精华与对听材料，再运行构建和检查。日常预览和发布无须安装 FFmpeg。
 
 ## 协作方式
 

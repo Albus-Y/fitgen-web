@@ -299,4 +299,6 @@ def build_fourth_report():
         shutil.copytree(assets_source, assets_target, dirs_exist_ok=True)
 
 if __name__ == '__main__':
+    from flow_media import build_movies
     main()
+    build_movies()

@@ -17,3 +17,8 @@ node_modules/
 *.tar.gz
 *.zip
 /*preview.png
+
+# 完整视频由脚本从版本库内分片及同名 M4A 合成。
+/dist/flow-45/Flow45.mp4
+/dist/flow-45/Same45.mp4
+/dist/flow-45/*.mp4.tmp

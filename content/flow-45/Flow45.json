@@ -1,0 +1,9 @@
+{
+  "parts": [
+    "Flow45.01.bin",
+    "Flow45.02.bin"
+  ],
+  "start": 507782,
+  "sha256": "2e12ea7272408087a8acc16e4b81a4e4e12e77c975a850ddf683d59e6c1cc306",
+  "audio_sha256": "b1cc050025a86b3ae6b24b413b3b0a48de020c55a7037f4c0e2032589808583b"
+}

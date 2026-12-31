@@ -9,3 +9,12 @@ scripts/run_atom_anchor.py text eol=lf
 scripts/build_pamela_eight_count.py text eol=lf
 scripts/build_squat_two_eights.py text eol=lf
 scripts/arrange_atom_astra.py text eol=lf
+content/flow-45/*.bin binary
+content/flow-45/*.json text eol=lf
+dist/flow-45/*.csv binary
+dist/flow-45/*.m4a binary
+dist/flow-45/*.mp4 binary
+dist/flow-45/*.js text eol=lf
+dist/flow-45/*.css text eol=lf
+dist/flow-45/*.html text eol=lf
+scripts/flow_media.py text eol=lf

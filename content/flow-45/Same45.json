@@ -1,0 +1,9 @@
+{
+  "parts": [
+    "Same45.01.bin",
+    "Same45.02.bin"
+  ],
+  "start": 507750,
+  "sha256": "513692afec5793ec3e0071d5ab549c0a40a29a7d0c8c4a13ce26524a86392beb",
+  "audio_sha256": "db713fe6f78f1527d96481ebfd0867ef9b2b036b5933ce648d6020c6ec89eb12"
+}

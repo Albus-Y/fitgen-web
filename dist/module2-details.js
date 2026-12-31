@@ -1,6 +1,11 @@
 // 两个连续八拍的 IR 示例取自编排设计稿 v0.9，时间单位为秒。
 Object.assign(window.FITGEN_MODULES.find(module => module.id === 2), {
   designUrl: "arrangement-agent/index.html",
+  demos: [{
+    title: "FLOW 45 · 单人原速格斗课",
+    description: "先按教学顺序编排动作，再按出拳、踢腿和提膝的时刻配乐。跟练 45 分钟全课，或看 96 秒精华，逐拍对照动作和音乐。",
+    url: "flow-45/index.html"
+  }],
   overviewMeta: "编排设计 v0.9 · `fitgen-arrangement-v2`",
   overviewSections: [
     {

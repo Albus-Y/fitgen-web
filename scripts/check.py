@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
+from flow_media import MOVIES, MEDIA, WEB, digest
+
 REPO = Path(__file__).resolve().parents[1]
 DIST = REPO / 'dist'
 
@@ -33,7 +35,7 @@ def main():
 
         def handle_starttag(self, tag, attrs):
             for key, value in attrs:
-                if key not in ('src', 'href') or not value:
+                if key not in ('src', 'href', 'poster') or not value:
                     continue
                 parsed = urlsplit(value)
                 if parsed.scheme or parsed.netloc or not parsed.path:
@@ -51,6 +53,17 @@ def main():
         errors.append('静态发布目录必须为 dist。')
     if hosting.get('project_id') != 'appgprj_6ac9e341cf6c8191b547461c6464ecd0':
         errors.append('项目绑定与现有 FitGen Site 不一致。')
+    # Pages 以发布目录计算容量。打包分片保留在 content，线上只发整片。
+    for name in MOVIES:
+        meta = json.loads((MEDIA / (name + '.json')).read_text('utf-8'))
+        for ext, key in [('.mp4', 'sha256'), ('.m4a', 'audio_sha256')]:
+            f = WEB / (name + ext)
+            if not f.exists() or digest(f) != meta[key]:
+                errors.append(f'{f.name} 不匹配，请运行 scripts/build.py')
+    size = sum(f.stat().st_size for f in DIST.rglob('*') if f.is_file())
+    print(f'发布目录 {size:,} 字节，按 1 GB 计算剩余 {(1_000_000_000 - size) / 1e6:.1f} MB。')
+    if size >= 1_000_000_000:
+        errors.append('静态发布目录达到 GitHub Pages 容量上限。')
     if errors:
         for error in errors:
             print('错误：' + error, file=sys.stderr)

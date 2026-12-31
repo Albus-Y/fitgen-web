@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="flow.svg" type="image/svg+xml"><title>FLOW 45 · 单人组合课 · FitGen</title>
+
+<link rel="stylesheet" href="player.css"></head>
+<body data-build="flow-review-v2" data-view="new">
+<header>
+  <div class="brand"><a class="home" href="../index.html" data-return aria-label="返回 FitGen 首页"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>FitGen</a><i aria-hidden="true"></i><b class="newOnly">FLOW 45</b><b class="sameOnly">STRIKE 45</b><span class="newOnly">单人原速组合课</span><span class="sameOnly">单人配乐对照</span></div>
+  <nav aria-label="课程视图"><div class="modes"><button id="watch" aria-pressed="true" class="on">全课</button><button id="quick" aria-pressed="false">精华</button><button id="compare" aria-pressed="false" title="选择本机参考视频并排播放">参考课</button></div><a class="newOnly cross" href="compare.html#mark=535.270062">配乐对照 ↗</a>
+<a class="sameOnly cross" href="index.html">新组合课 ↗</a>
+<a href="report.html" target="_blank" rel="noopener">实测报告 ↗</a></nav>
+</header>
+<main>
+<h1 class="sr-only">FLOW 45 单人原速格斗课</h1>
+<p id="network" role="status" hidden></p>
+<section id="listenBar" aria-label="选择音轨与对照片段">
+<div class="channels" role="group" aria-label="音轨" id="channels"></div>
+<div class="samples"><span>循环对听</span><div id="samples" class="sampleList"></div></div>
+</section>
+<figure id="reel" class="screen"><video aria-label="96 秒课程精华" id="short" src="Highlights.mp4" controls playsinline poster="strike.jpg" preload="none"></video></figure>
+<div id="quickPanel"></div>
+<div class="layout"><section class="desk">
+<div class="screens"><figure class="screen"><figcaption>FLOW 45 · 单人组合课 <span>原速动作 · Sound 配乐</span></figcaption><video id="demo" aria-label="45 分钟单人原速课" controls playsinline src="Flow45.mp4" preload="none" poster="flow.jpg"></video><div id="hud" class="hud" aria-hidden="true"><span><i></i>音乐</span><span><i></i>击打</span><span><i></i>动作</span></div></figure>
+<figure class="screen reference">
+  <figcaption>本机参考课 <span id="rname"></span></figcaption>
+  <div class="fileSlot">
+    <video id="ref" aria-label="本机参考课" controls playsinline muted preload="metadata" hidden></video>
+    <div id="missing" class="chooseView">
+      <button id="pickRef" type="button">选择参考视频</button>
+      <p id="localHelp" role="status">用本机的 BODYCOMBAT 14 对照各章节，文件只在本页播放。</p>
+    </div>
+  </div>
+</figure></div>
+<div class="comparebar"><div class="controls"><button id="dual">一起播放</button><button id="align">对齐段首</button><button id="swap">听参考课</button></div><span>按两段各自的进度定位，原速播放，也可分别拖动。</span><button id="changeRef" hidden>更换参考片</button><input id="choose" type="file" accept="video/*" hidden></div>
+<div class="timeline" id="timePanel"><div class="line"><h3 id="now"></h3><div class="controls"><button id="prev">上一组</button><button id="loop">循环本组</button><button id="next">下一组</button></div></div>
+<div class="lab">
+<div id="rateRow"><div class="bpmNow"><span id="musictag">近 8 拍</span><b id="measured">—</b> BPM <span id="planText"></span><span id="jumpRate"></span><i id="section"></i></div></div>
+<b id="stamp"></b>
+</div>
+<canvas id="strip" aria-label="音乐、制作拍、动作重音、击打到位与动作低点，点击标记暂停定位" tabindex="0"></canvas>
+<div class="timeTools">
+<select id="markType" aria-label="逐点定位的类型"><option value="auto">跟练点</option><option value="strike">只看击打</option><option value="motion">动作低点</option></select>
+<button id="markBack" title="上一个动作点，逗号键" aria-label="上一个动作点">‹</button>
+<button id="markNext" title="下一个动作点，句号键" aria-label="下一个动作点">›</button>
+<button id="nextMiss" class="find" title="跳到下一次偏离实测主拍及半拍均超过 60 毫秒的击打">下一处超差</button>
+<button id="slice" aria-pressed="false" title="以选中时刻为中心，按原速重复前后各两秒">循环 4 秒</button>
+<select id="span" aria-label="时间轴跨度"><option value="8">8 秒</option><option value="4">4 秒</option><option value="2">2 秒</option></select>
+<button id="hudOn" class="on" aria-pressed="true" title="开关视频中的音乐与动作提示灯">实测拍灯</button>
+<span id="tapHelp">点击标记可暂停定位</span></div>
+<div class="read" id="readout"><b id="markName"></b><span id="mainError"></span><span id="halfError"></span><span id="madeError"></span><span id="riseError"></span><span id="emphasis"></span></div>
+<div id="entryNote"></div>
+<audio id="control" preload="none" src="Flow45-Bed.m4a"></audio></div>
+</section><aside class="rail"><h2>训练顺序 <span>98 组 · 45:00</span></h2><div class="tracks" id="tracks"></div></aside></div>
+<section id="beatBoard" class="rhythm">
+<div class="tempoHead"><h2>全课拍速</h2><div class="blueKey"><span id="keyActual">音频实测</span><span id="keyPlan">编排目标</span></div>
+<div class="tools"><button id="peakJump">复听换组</button><select id="detailPick" aria-label="选择要复查的击打"></select></div></div>
+<canvas id="speedMap" aria-label="近八拍实测拍速与参照曲线，点击从换组前开始播放" tabindex="0"></canvas>
+<div class="foot"><p id="mapRead"></p><span><a class="plain" id="exportTempo" download href="新课逐组拍速.csv">下载逐组 BPM</a>　<a class="plain" id="exportPoints" download href="新课动作落点.csv">下载动作拍点</a></span></div>
+<div id="resultLine"></div>
+<details id="help"><summary>怎样判断有没有压上拍？</summary>
+<p><strong>先看蓝色拍线和橙色菱形。</strong> 蓝色长线来自当前音轨在网页转码前的主拍检测，短线标记相邻主拍的中点。浅蓝波形反映声音起音强弱，灰色是制作时的主拍和半拍。橙色菱形来自骨架检测，表示拳、脚、膝或肘可能到位的时刻。橙圈提示偏差超过 60 毫秒，粗圈表示和制作拍也相差超过 60 毫秒。</p>
+<p><strong>再听紫色重音。</strong> 紫色短柱标出随动作增加的鼓点、拍手和拨弦等，点击可查看乐器。切到「关动作重音」可听相同速度曲线下的基础编曲。两版分别做响度匹配。重音可能刚好支持切分动作，即便附近没有蓝线。起音接近只说明有声音变化，不能据此断定压上主拍。</p>
+<p><strong>绿色点用于检查步法。</strong> 绿色空心方块是经骨架复核的下潜。原始检测曾将其计入膝击，已从击打统计和动作重音中剔除。绿点是骨架速度低点，可能对应换重心、回收或停顿。跟练点包括击打、单独复核的下潜和无击打组的速度低点。动作之间新生成的过渡没有标记。<span class="newOnly">视频内的八拍灯按制作拍运行，另开「实测拍灯」能看到从音频检测的结果。组名旁的「修复」表示该组使用了新闭环动作。</span></p>
+<p><strong>定格看偏差，循环听感觉。</strong> 点击标记暂停，按逗号、句号逐点跳转，用 [ 和 ] 前后逐帧。早或晚表示动作相对主拍、半拍或附近起音的偏差。起音取前后 150 毫秒内最近的局部强峰，淡蓝带是最近拍格前后各 60 毫秒。画面每帧约 33 毫秒，主拍检测分辨率约 20 毫秒。点「循环 4 秒」可反复听，按 Esc 退出。上方片段会自动交替播放两条音轨。</p>
+<p><strong>近 8 拍显示局部速度。</strong> 以当前时刻之后的首个主拍为中心，取前后各 4 拍间隔计算 BPM。遇到检测间隔异常、段首段尾或换曲会留空。组均速去掉动作首尾各一秒，星号提示检测有异常间隔。曲线中的橙色虚线供对照。统计只看所选音轨，参考课按各段比例定位，精华片段按全课时间复查。</p>
+<p><a class="plain newOnly" href="新课下潜复核.csv">下潜与提膝复核表 ↗</a>
+<a class="plain sameOnly" href="原课下潜复核.csv">下潜与提膝复核表 ↗</a>　<a class="plain" href="Knee55.mp4">55 秒同画面对听 ↗</a>　<a class="plain" href="Knee88.mp4">平顺与主拍优先 · 88 秒 ↗</a></p></details></section>
+<section class="details"><h2 id="chapter"></h2><p id="intent"></p><div id="groups" class="groups"></div></section>
+<div class="notes">
+<a href="Flow45.mp4">单人全课</a>
+<a href="Knee55.mp4">三膝对听 · 55 秒</a>
+<a href="Listen.mp4">配乐对听 · 66 秒</a>
+<a href="Highlights.mp4">新课精华 · 96 秒</a>
+<a href="Flow45.m4a">完整配乐</a>
+<a href="Flow45-Bed.m4a">关动作重音</a>
+<a class="sameOnly" href="Original.m4a">原配乐</a><small>空格播放或暂停　 ← → 切组　 L 循环　｜　逗号、句号逐点复查　 [ ] 逐帧</small></div>
+</main>
+<script src="flow-data.js"></script>
+<script src="player.js"></script>
+<script src="../navigation.js"></script>
+</body></html>

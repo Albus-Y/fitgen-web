@@ -3,7 +3,7 @@ Object.assign(window.FITGEN_MODULES.find(module => module.id === 2), {
   designUrl: "arrangement-agent/index.html",
   demos: [{
     title: "FLOW 45 · 单人原速格斗课",
-    description: "先按教学顺序编排动作，再按出拳、踢腿和提膝的时刻配乐。跟练 45 分钟全课，或看 96 秒精华，逐拍对照动作和音乐。",
+    description: "先按教学顺序编排动作，再按出拳、踢腿和提膝的时刻配乐。跟练 45 分钟全课或看 96 秒精华。可逐拍对照音乐，也可并排复核本轮修订的 5 个动作。",
     url: "flow-45/index.html"
   }],
   overviewMeta: "编排设计 v0.9 · `fitgen-arrangement-v2`",

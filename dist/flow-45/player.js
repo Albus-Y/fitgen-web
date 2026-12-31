@@ -1,3 +1,9 @@
+const updatedGroups = new Set([4, 21, 24, 42, 53, 60, 73, 77])
+function movementTag(g){
+ if(!data.fresh)return g.repair?'<i class="gfix">修复</i>':''
+ const tag=updatedGroups.has(g.number+1)?'修订':g.repair?'闭环':''
+ return tag?'<i class="gfix">'+tag+'</i>':''
+}
 const $=id=>document.getElementById(id),v=$('demo'),r=$('ref'),q=$('short'),ts=data.tracks,gs=ts.flatMap(t=>t.groups);
 // 参考片只使用用户主动选取的本机文件。
 const raw=$('control'),refTimes=[35,357,570,922,1361,1656,2087,2269,2649],names=['上肢热身','下肢热身','格斗一','强力训练三','格斗二','强力训练二','格斗三','泰拳'];
@@ -600,11 +606,11 @@ function update(force=false){
  if(i!==ti){
    ti=i;Array.from($('tracks').children).forEach((b,k)=>b.classList.toggle('on',k===i))
    $('chapter').textContent=num(i+1)+'　'+t.title;$('intent').textContent=t.intent;$('groups').replaceChildren()
-   for(const a of t.groups){let b=document.createElement('button');b.innerHTML='<span>'+clock(a.begin/30)+'</span>'+a.name+(a.repair?' <i class="gfix">修复</i>':'')+' <em>× '+a.repeat+'</em>';b.onclick=()=>step(a.number);$('groups').append(b)}
+   for(const a of t.groups){let b=document.createElement('button');b.innerHTML='<span>'+clock(a.begin/30)+'</span>'+a.name+movementTag(a)+' <em>× '+a.repeat+'</em>';b.onclick=()=>step(a.number);$('groups').append(b)}
    if(paired())sync()
  }
  if(gi!==j||force){
-    gi=j;$('now').innerHTML=g.name+(g.repair?'<i class="gfix">修复</i>':'')+'<span>'+g.cue+'</span>'
+    gi=j;$('now').innerHTML=g.name+movementTag(g)+'<span>'+g.cue+'</span>'
     Array.from($('groups').children).forEach((b,k)=>b.classList.toggle('on',k===g.index))
  }
  const active=onStage(time)===i,values=data.tempo[j],mean=values[track()*2],bad=values[track()*2+1]

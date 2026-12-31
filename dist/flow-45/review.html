@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="flow.svg" type="image/svg+xml"><title>FLOW 45 · 动作修订复核</title>
+<style>
+:root{--paper:#f1f4f9;--ink:#142543;--dim:#455a76;--brand:#174ad5;--line:#d7e0ef;--wash:#e4edff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1280px,94%);margin:auto;padding-bottom:30px}
+header,nav,.controls,.read,.side,.labels,.cliplist,.summary{display:flex;align-items:center}
+header{padding:18px 0;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}h1{display:flex;align-items:center;gap:15px;font-size:20px;line-height:1.2}
+h1 i{font:bold italic 32px/1 Arial Black,Arial,sans-serif;letter-spacing:-1.4px}
+h1 i:before{content:"";display:inline-block;transform:skew(-18deg);height:24px;width:22px;background:linear-gradient(90deg,var(--brand) 0 38%,transparent 38% 60%,var(--brand) 60% 100%);margin:0 14px 0 5px}
+nav{gap:22px}a{color:var(--brand);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline;text-underline-offset:.22em}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid #1481d6;outline-offset:3px}
+button{font:inherit;font-weight:600;cursor:pointer;border:none;color:var(--ink);background:transparent;padding:0}
+.deck{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.summary{justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 22px 8px}
+.summary p{color:var(--dim);font-size:16px}strong{color:var(--ink)}.summary strong{font-size:18px}
+.cliplist{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 16px 0;list-style:none}
+.cliplist button{padding:11px 4px 12px;line-height:1.4;border-bottom:4px solid transparent;font-size:16px}
+.cliplist button span{display:block;font:600 14px/1.5 Bahnschrift,Arial;letter-spacing:.01em;color:var(--dim)}
+.cliplist button[aria-pressed=true]{color:var(--brand);border-color:currentColor}
+.cliplist button[aria-pressed=true] span{color:inherit}
+.cliplist button:hover{background:var(--paper)}
+.labels{background:var(--ink);color:white;text-align:center}
+.labels span{width:50%;padding:7px 0;font-weight:600}
+.labels span+span{background:var(--brand)}
+.stage{position:relative}
+.stage:after{content:"";position:absolute;width:2px;left:calc(50% - 1px);top:0;bottom:0;pointer-events:none}
+video{display:block;width:100%;background:#111e33;aspect-ratio:32/9;object-fit:cover}
+.controls{flex-wrap:wrap;gap:10px;padding:14px 22px 4px}
+.controls button,.side button{display:inline-flex;align-items:center;justify-content:center;min-height:37px;border-radius:7px;padding:5px 13px;background:var(--paper);font-size:14px}
+.controls button:hover,.side button:hover{background:var(--wash)}
+.controls .primary,.controls .primary:hover,.controls button[aria-pressed=true],.side button[aria-pressed=true]{background:var(--brand);color:#fff}
+.side{display:none}.controls a{margin-left:auto}
+.read{align-items:baseline;gap:8px 18px;flex-wrap:wrap;padding:11px 22px 17px}
+.read b{font-size:18px}.read span{color:var(--dim);font-size:15px}
+.read .all{width:100%;font-size:14px}.read a{display:inline-block;margin-left:14px}
+.details{padding:27px 20px 0}
+h2{font-size:22px;line-height:1.4}p{color:var(--dim)}
+.details p{margin:6px 0 16px}
+.edges{background:white;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.row{display:grid;grid-template-columns:115px minmax(240px,1fr) minmax(230px,1.7fr) auto;align-items:center;column-gap:18px;padding:11px 18px}
+.row:not(:last-child){border-bottom:1px solid var(--line)}
+.row:hover{background:#f7faff}
+.row time{font:600 17px/1.5 Bahnschrift,Arial,sans-serif}.row b,.row span,.row small{display:block}
+.row span,.row small{color:var(--dim)}.row small{font-size:13px}
+footer{display:flex;gap:10px 24px;flex-wrap:wrap;padding:22px 20px;font-size:14px}
+footer p{width:100%;font-size:13px}
+@media(max-width:970px){
+ .summary p,.cliplist button{font-size:14px}.row{grid-template-columns:100px 1fr 115px;gap:4px 12px}.row span{grid-column:2;grid-row:2}.row a{grid-column:3;grid-row:1/3}
+ .read b{font-size:16px}.details{padding-inline:5px}nav{gap:12px}header{flex-wrap:wrap}
+}
+@media(max-width:760px){
+ main{width:94%}header{padding:13px 0}h1{font-size:16px;gap:10px}h1 i{font-size:25px}h1 i:before{width:18px;height:19px;margin-right:9px}
+ nav{font-size:14px;gap:14px}body{font-size:14px}.summary{padding:12px 12px 4px;gap:6px}.summary strong{font-size:15px}
+ .labels,.stage:after{display:none}.side{display:flex;gap:6px;padding:10px 11px}.side button{width:50%}
+ video{aspect-ratio:16/9;object-position:right center}video.left{object-position:left center}
+ .cliplist{padding:3px 5px 0}.cliplist button{font-size:13px;padding:8px 2px;line-height:1.4;text-wrap:balance}
+ .cliplist button span{font-size:12px;line-height:1.6}
+ .controls{gap:7px;padding:10px 10px 0}.controls button{padding:4px 9px;font-size:13px}.controls a{margin:2px 0 0;width:100%}
+ .read{padding:9px 11px 12px;gap:5px}.read span,.read .all{font-size:14px}.read a{margin:0 9px 0 0}
+ .read .all{display:flex;flex-wrap:wrap;gap:2px 5px}
+ .row{grid-template-columns:1fr auto;padding:13px 12px;gap:3px 10px}.row time{font-size:15px}
+ .row b,.row span{grid-column:1/3}.row span{grid-row:auto}.row a{grid-row:1;grid-column:2}
+ h2{font-size:19px}footer{padding:16px 5px;gap:10px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.transport{background:#142543;color:white;display:flex;align-items:center;gap:14px;padding:6px 16px}
+.transport[hidden]{display:none}.transport button{color:white;min-height:32px;font-size:14px;white-space:nowrap;padding:2px 7px;border-radius:4px}
+.transport button:hover{background:#344660}.transport input{min-width:40px;flex:1;accent-color:#96d8ff;cursor:pointer;margin:0;height:24px}
+.transport output{font:600 15px Bahnschrift,Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#d1e9ff;min-width:82px;text-align:center}
+video{cursor:pointer}.stage:after{background:rgba(255,255,255,.6)}.transport :focus-visible{outline-color:#87cfff}
+@media(max-width:760px){.transport{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:0 5px;padding:4px 8px}.transport input{grid-column:1/-1;grid-row:1;width:100%}.transport button{font-size:13px;padding:3px}.transport output{font-size:13px;min-width:70px}.transport #zoom{display:none}.transport #minus{grid-column:2}.transport #elapsed{grid-column:3}}
+</style></head>
+<body><main>
+<header><h1><i>FLOW 45</i>动作修订复核</h1>
+<nav><a href="index.html">打开全课</a><a href="Changes.mp4">单人速览 · 45 秒</a><a href="动作使用清单.csv" download>动作清单</a></nav></header>
+<section class="deck" aria-label="同一时刻的动作对照">
+<div class="summary"><p>82 个动作编号中有 <strong>12 个</strong> 在标记清单里，涉及 98 组中的 16 组，共出现 124 次。</p><p><strong>5 个已换新</strong>，覆盖 8 组、39 次练习。</p></div>
+<div class="cliplist" id="clips" role="group" aria-label="选择换新动作"></div>
+<div class="labels"><span>修订前</span><span>修订后</span></div>
+<div class="side" role="group" aria-label="切换同一帧的修订前后画面"><button id="old" aria-pressed="false">修订前</button><button id="new" aria-pressed="true">修订后</button></div>
+<div class="stage"><video id="film" src="CompareMoves.mp4" poster="moves.jpg" aria-label="5 个修订动作同步对照，左侧原版，右侧新版" playsinline controls preload="auto"></video></div>
+<div class="transport" id="transport" hidden>
+<button id="toggle">播放</button><button id="minus" title="向前一帧，快捷键 [">上一帧</button>
+<input type="range" id="position" min="0" max="1349" step="1" value="158" aria-label="对照影片逐帧定位">
+<output id="elapsed" for="position" title="对应原全课时刻"></output>
+<button id="plus" title="向后一帧，快捷键 ]">下一帧</button><button id="sound">静音</button><button id="zoom">全屏</button>
+</div>
+<div class="controls"><button id="play" class="primary">从片段开头播放</button><button id="seek">定位关键帧</button><button id="repeat" aria-pressed="false">循环本段</button><a id="full" href="index.html#t=98">到全课看这段</a></div>
+<div class="read" aria-live="polite"><b id="focus"></b><span id="explain"></span><div class="all" id="groups"></div></div>
+</section>
+<section class="details">
+<h2>7 个标记动作保留了原件</h2>
+<p>其中 6 个涉及 4 处换组衔接，另 1 个是摆拳回收偏短。它们在课里共出现 85 次，表中只列需要重点看的时刻。点击链接可从相应时刻前约 2 秒开始看。</p>
+<div class="edges"><div class="row"><time>11:34.933</time><b>移重摆拳<small>K712　共 9 次</small></b><span>摆拳后的回收时间偏短，保留原来的收势。这里选取最后一次换组。</span><a href="index.html#t=692.93333" aria-label="在全课查看移重摆拳">在全课查看 ↗</a></div>
+<div class="row"><time>29:16.533</time><b>低位侧拳 → 下蹲侧闪<small>PA2724 → PA4033</small></b><span>检查连续侧拳收回后，双手能否顺势护脸下蹲。</span><a href="index.html#t=1754.53333" aria-label="在全课查看低位侧拳 → 下蹲侧闪">在全课查看 ↗</a></div>
+<div class="row"><time>30:27.400</time><b>后点横拳 → 斜拳接开合<small>PA4095 → PA4173</small></b><span>观察侧挥拳结束后，手臂如何接上开合跳。</span><a href="index.html#t=1825.40000" aria-label="在全课查看后点横拳 → 斜拳接开合">在全课查看 ↗</a></div>
+<div class="row"><time>33:05.000</time><b>进退回防 → 斜拳接开合<small>K715 → PA4173</small></b><span>留意拳架与步幅同时变化时，双手的移动轨迹。</span><a href="index.html#t=1983.00000" aria-label="在全课查看进退回防 → 斜拳接开合">在全课查看 ↗</a></div>
+<div class="row"><time>33:34.767</time><b>斜拳接开合 → 转身双拳下击<small>PA4173 → PA5347</small></b><span>观察开合跳上举过渡到转身下击时的手位。</span><a href="index.html#t=2012.76667" aria-label="在全课查看斜拳接开合 → 转身双拳下击">在全课查看 ↗</a></div>
+</div>
+</section>
+<footer><a href="分组复核.csv" download>16 组复核表</a><a href="标记动作时间表.csv" download>124 次标记时间</a><a href="动作修订时间表.csv" download>39 次换新时间</a><a href="侧并步收尾复核.csv" download>18 次侧并步测量</a><a href="过渡复核.csv" download>4 处换组过渡</a><a href="guide.txt">使用说明</a>
+<p>左右侧按不同编号统计。第 21、73 组同时含有换新与保留动作。正片保留原配乐、原速和单人画面。对照视频将两个版本按同一时刻并排展示。</p></footer>
+</main>
+<script>
+const records=[{"id": "K1069", "title": "侧并步", "name": "右侧侧并步", "count": 18, "note": "收脚时保持拳架。18 次收尾中，手腕高过眼线的次数由 17 次降至 0 次。", "original": 95, "start": 0, "end": 9, "snap": 5.2683333333333335, "stamp": "01:40.267", "lead": 98.267, "groups": [{"n": 4, "t": 79.716667, "text": "01:19"}, {"n": 42, "t": 1117.816667, "text": "18:37"}, {"n": 77, "t": 2079.016667, "text": "34:39"}]}, {"id": "K714", "title": "进退并步", "name": "左侧进退并步", "count": 5, "note": "保留侧身移动，最后一次并步时双肘外展幅度减小。", "original": 543, "start": 9, "end": 17, "snap": 13.368333333333334, "stamp": "09:07.367", "lead": 545.367, "groups": [{"n": 21, "t": 543.016667, "text": "09:03"}, {"n": 73, "t": 1968.15, "text": "32:48"}]}, {"id": "K1183", "title": "斜进回撤", "name": "斜进回撤", "count": 6, "note": "退跑结束后双手保持在面前，下一轮直接从拳架起步。两次冲拳时刻不变。", "original": 622, "start": 17, "end": 26, "snap": 21.001666666666665, "stamp": "10:26.000", "lead": 624.0, "groups": [{"n": 24, "t": 620.783333, "text": "10:20"}]}, {"id": "K1077", "title": "拳架前踢", "name": "右侧拳架前踢", "count": 8, "note": "前踢收腿后，脚继续落地，双手收回后不再往下掉。", "original": 1428, "start": 26, "end": 34, "snap": 28.535, "stamp": "23:50.533", "lead": 1428.533, "groups": [{"n": 53, "t": 1426.516667, "text": "23:46"}]}, {"id": "K162", "title": "直拳侧踢", "name": "直拳接双侧踢", "count": 2, "note": "每次裁掉收拳后多出的 5 帧，给后续过渡多留约 0.17 秒。四拳、两脚和下一动作起点均保留。", "original": 1617, "start": 34, "end": 45, "snap": 42.36833333333333, "stamp": "27:05.367", "lead": 1623.367, "groups": [{"n": 60, "t": 1609.316667, "text": "26:49"}]}],by=id=>document.getElementById(id),film=by('film')
+let selected=0,repeat=false,ready=false
+const buttons=records.map((r,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<span>'+r.id+'</span>'+r.title
+ b.addEventListener('click',()=>{choose(i);snap()})
+ by('clips').append(b);return b
+})
+function choose(i){
+ selected=i
+ const r=records[i]
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
+ by('focus').textContent=r.name+' · '+r.count+' 次'
+ by('explain').textContent=r.note
+ by('full').href='index.html#t='+r.lead
+ by('full').textContent='在全课查看 '+r.stamp+' ↗'
+ by('groups').textContent='所在训练组'
+ for(const g of r.groups){
+  const a=document.createElement('a');a.href='index.html#t='+g.t;a.textContent='第 '+g.n+' 组　'+g.text;by('groups').append(a)
+ }
+}
+function snap(){
+ film.pause();film.currentTime=records[selected].snap
+}
+function play(){
+ film.currentTime=records[selected].start+.045
+ film.play().catch(()=>{})
+}
+by('play').onclick=play;by('seek').onclick=snap
+by('repeat').onclick=()=>{
+ repeat=!repeat
+ by('repeat').setAttribute('aria-pressed',String(repeat))
+ by('repeat').textContent=repeat?'退出循环':'循环本段'
+ if(repeat&&film.paused)play()
+}
+for(const id of ['old','new'])by(id).onclick=()=>{
+ film.classList.toggle('left',id==='old')
+ for(const other of ['old','new'])by(other).setAttribute('aria-pressed',String(other===id))
+}
+function show(){
+ const n=Math.max(0,Math.min(1349,Math.floor(film.currentTime*30+.002)))
+ const r=records.find(p=>n/30>=p.start&&n/30<p.end)||records[records.length-1]
+ const ms=Math.round((r.original-r.start+n/30)*1000)
+ const ts=String(Math.floor(ms/60000)).padStart(2,'0')+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0')
+ by('elapsed').textContent=ts
+ by('position').value=n;by('position').setAttribute('aria-valuetext','全课 '+ts)
+}
+function stepTo(n){
+ film.pause()
+ film.currentTime=(Math.max(0,Math.min(1349,n))+.05)/30
+ show()
+}
+function resume(){
+ if(film.paused){if(film.ended)film.currentTime=0;film.play().catch(()=>{})}else film.pause()
+}
+const delta=d=>stepTo(Math.floor(film.currentTime*30+.002)+d)
+by('toggle').onclick=resume
+by('minus').onclick=()=>delta(-1);by('plus').onclick=()=>delta(1)
+by('position').oninput=e=>stepTo(+e.target.value)
+by('sound').onclick=()=>{film.muted=!film.muted}
+film.onvolumechange=()=>{by('sound').textContent=film.muted?'恢复声音':'静音'}
+by('zoom').onclick=()=>{if(film.requestFullscreen)film.requestFullscreen().catch(()=>{})}
+if(!document.fullscreenEnabled)by('zoom').hidden=true
+document.addEventListener('fullscreenchange',()=>{film.controls=!!document.fullscreenElement})
+film.onclick=()=>{if(!film.controls)resume()}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||document.fullscreenElement)return
+ if(e.key==='['||e.key===']'){e.preventDefault();delta(e.key==='['?-1:1)}
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();resume()}
+})
+film.controls=false;by('transport').hidden=false
+function update(){
+ if(!ready||film.seeking)return
+ show()
+ const t=film.currentTime,r=records[selected]
+ if(repeat&&!film.paused&&t>=r.end-.025){play();return}
+ const k=records.findIndex(p=>t>=p.start&&t<p.end)
+ if(k!==-1&&selected!==k)choose(k)
+}
+function tick(){show();if(repeat&&!film.paused&&!film.seeking&&film.currentTime>=records[selected].end-.03)play();if(!film.paused)raf=requestAnimationFrame(tick)}
+let raf=0
+film.addEventListener('play',()=>{by('toggle').textContent='暂停';cancelAnimationFrame(raf);tick()})
+film.addEventListener('pause',()=>{by('toggle').textContent='播放';cancelAnimationFrame(raf);show()})
+film.addEventListener('timeupdate',update)
+film.addEventListener('seeked',update)
+film.addEventListener('ended',()=>{if(repeat)play()})
+choose(0)
+function init(){if(!ready){ready=true;snap()}}
+if(film.readyState>=1)init();else film.addEventListener('loadedmetadata',init,{once:true})
+window.addEventListener('pagehide',()=>film.pause())
+</script>
+</body></html>

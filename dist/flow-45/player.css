@@ -466,3 +466,8 @@ header, .brand {flex-wrap:wrap}
   .track time {display:block}
   .track{grid-template-columns:28px 1fr 46px}
 }
+.brand .refreshLink{color:var(--blue);font-size:14px;font-weight:600;border-left:1px solid #a3b2c8;padding:4px 0 4px 12px;white-space:nowrap}
+.brand .refreshLink:hover{text-decoration:underline}
+@media(max-width:1140px){.brand .refreshLink{font-size:13px;padding-left:8px}.brand{gap:8px}}
+@media(min-width:806px) and (max-width:1010px){body[data-view="new"] header{flex-wrap:wrap}body[data-view="new"] nav{flex:1 0 440px;justify-content:flex-end}}
+@media(max-width:380px){.brand .refreshLink{font-size:12px;padding-left:6px}}
